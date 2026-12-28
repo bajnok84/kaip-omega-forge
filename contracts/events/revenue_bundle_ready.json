@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "revenue-bundle-ready-omega-pulse-3d-001",
+  "event_type": "revenue.bundle.ready",
+  "producer_lane": "LANE-REVENUE",
+  "timestamp_utc": "2026-12-28T12:09:39Z",
+  "trace_id": "omega-forge-v1-lane-forge-001",
+  "payload": {
+    "game_id": "omega_pulse_3d",
+    "business_plan_path": "lanes/revenue/output/omega_pulse_3d/business_plan.md",
+    "landing_page_path": "lanes/revenue/output/omega_pulse_3d/landing_page.html",
+    "video_script_path": "lanes/revenue/output/omega_pulse_3d/promo_script_9x16_16x9.json",
+    "preview_media_path": "lanes/revenue/output/omega_pulse_3d/preview_3s_frame.png",
+    "eu_ai_act_art50_disclosed": true,
+    "mor_provider": "LemonSqueezy"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "omega-forge-revenue-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-cost Remotion 9:16 and 16:9 promo video compositions for KAIP-OMEGA-FORGE v1.0",
+  "license": "MIT",
+  "scripts": {
+    "build:preview": "python3 render_preview.py",
+    "check:kill-switch": "python3 -c \"import os, pathlib, sys; sys.exit(2 if os.environ.get('KILL_SWITCH','').upper()=='ON' or any(pathlib.Path(p).exists() for p in ['KILL_SWITCH.ON','../KILL_SWITCH.ON','../../KILL_SWITCH.ON','../../../KILL_SWITCH.ON']) else 0)\""
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

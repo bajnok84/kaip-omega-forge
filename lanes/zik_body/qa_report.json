@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "pass": true,
+  "glb_path": "lanes/zik_body/assets/zik_v4_overlay_lite.glb",
+  "sha256": "bea83820d74f14251945623cdaec68dc98b71788eb7e248761b4b60b31ad1a0c",
+  "gltf_version": "2.0",
+  "magic": "glTF",
+  "byte_size": 84660,
+  "max_bytes": 5242880,
+  "triangles": 1844,
+  "max_triangles": 4500,
+  "bones": 11,
+  "max_bones": 35,
+  "has_normals": true,
+  "has_uvs": true,
+  "has_pbr_material": true,
+  "animations": [
+    "idle_breath",
+    "listening_pulse"
+  ],
+  "chunks": [
+    {
+      "type": "0x4e4f534a",
+      "length": 4300
+    },
+    {
+      "type": "0x004e4942",
+      "length": 80332
+    }
+  ],
+  "license_spdx": "MIT",
+  "zero_pii": true,
+  "kill_switch_checked": true,
+  "errors": []
+}

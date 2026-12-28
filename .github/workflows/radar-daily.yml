@@ -1,0 +1,81 @@
+name: KAIP-OMEGA-FORGE Daily Radar
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  radar-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check KILL_SWITCH.ON
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ "${KILL_SWITCH:-OFF}" = "ON" ]; then
+            echo "KILL_SWITCH.ON active - halting immediately (P0-3)."
+            exit 1
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install Python test/schema dependencies
+        run: |
+          python3 -m pip install --no-cache-dir jsonschema==4.26.0
+
+      - name: Run LANE-RADAR unit & adversarial tests
+        run: |
+          python3 -m unittest discover -s lanes/radar/tests -v
+          node --check lanes/radar/src/client_fetch_guard.js
+
+      - name: Execute 0 Ft Radar Collector into sandbox/* proposal
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CF_AI_GATEWAY_URL: ${{ vars.CF_AI_GATEWAY_URL }}
+          CF_AI_GATEWAY_TOKEN: ${{ secrets.CF_AI_GATEWAY_TOKEN }}
+        run: |
+          BRANCH_NAME="sandbox/radar-${GITHUB_RUN_NUMBER:-local}"
+          python3 -m lanes.radar.src.radar_collector --live --branch "${BRANCH_NAME}"
+          python3 -c "import json, jsonschema; s=json.load(open('contracts/event_schema.json')); jsonschema.Draft202012Validator(s).validate(json.load(open('contracts/events/radar_pr_proposed.json'))); print('SCHEMA_OK')"
+
+      - name: Propose sandbox/radar-* PR (never push main, never touch kernel)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH_NAME="sandbox/radar-${GITHUB_RUN_NUMBER:-local}"
+          git config user.name "KaiP-Omega-Forge"
+          git config user.email "omega-forge@local.invalid"
+          git checkout -b "${BRANCH_NAME}"
+          git add lanes/radar/radar_digest.json contracts/events/radar_pr_proposed.json
+          if git diff --cached --quiet; then
+            echo "No radar changes to propose."
+            exit 0
+          fi
+          git commit -m "radar: daily sanitized OSS proposal (${BRANCH_NAME})"
+          git push -u origin "${BRANCH_NAME}"
+          gh pr create --base feat/omega-forge-v1 --head "${BRANCH_NAME}" \
+            --title "radar: daily sanitized OSS proposal (${BRANCH_NAME})" \
+            --body "Automated 0 Ft OWASP ASI06-sanitized radar proposal. touches_kernel=false."
+
+      - name: Upload radar artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: radar-proposal-artifacts
+          path: |
+            lanes/radar/radar_digest.json
+            contracts/events/radar_pr_proposed.json

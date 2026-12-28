@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "game_id": "omega_pulse_3d",
+  "title": "Omega Pulse 3D",
+  "version": "1.0.0",
+  "eu_ai_act_art50_disclosed": true,
+  "ai_disclosure_label": "EU AI Act Art. 50: AI-generated / AI-assisted promotional media",
+  "publish_external": false,
+  "stop_gate": "STOP-2 (Requires explicit human INDIT before external upload)",
+  "formats": {
+    "9x16": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "duration_sec": 30
+    },
+    "16x9": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration_sec": 45
+    }
+  },
+  "parts": [
+    {
+      "part": 1,
+      "stage": "Hook",
+      "timecode": "00:00-00:04",
+      "visual": "High-contrast 3D neon pulse arena clip + bold kinetic caption.",
+      "voiceover_en": "Tired of mobile games that lock fun behind paywalls? Meet Omega Pulse 3D.",
+      "voiceover_hu": "Eleged van a fizetőfalas mobiljátékokból? Itt az Omega Pulse 3D."
+    },
+    {
+      "part": 2,
+      "stage": "Problem",
+      "timecode": "00:04-00:10",
+      "visual": "Split-screen contrast: cluttered ad/energy bars vs clean 3D HUD.",
+      "voiceover_en": "Most mobile arcades drain your battery with trackers and forced timers.",
+      "voiceover_hu": "A legtöbb mobiljáték reklámokkal és várakozási időkkel húzza le az idődet."
+    },
+    {
+      "part": 3,
+      "stage": "Solution_Gameplay",
+      "timecode": "00:10-00:20",
+      "visual": "Smooth 60fps Godot 4.7.2 3D gameplay sequence, offline mode badge.",
+      "voiceover_en": "Built on Godot 4.7.2: 100% offline-capable, zero ads, pure 3D reflex gameplay.",
+      "voiceover_hu": "Godot 4.7.2 alapokon: teljesen offline működés, nulla reklám, tiszta 3D játékmenet."
+    },
+    {
+      "part": 4,
+      "stage": "Proof",
+      "timecode": "00:20-00:26",
+      "visual": "0-P2W certification badge + MIT open-source stack + EU AI Act Art. 50 watermark.",
+      "voiceover_en": "Zero pay-to-win, auditable open-source stack, and transparent EU-compliant release.",
+      "voiceover_hu": "Nulla P2W, átlátható nyílt forráskódú háttér és tiszta európai megfelelőség."
+    },
+    {
+      "part": 5,
+      "stage": "MoR_CTA",
+      "timecode": "00:26-00:30",
+      "visual": "End-card with Free APK + optional 4.99 EUR Supporter Pack via Lemon Squeezy / Google Play.",
+      "voiceover_en": "Play free offline. Support development only if you love it — zero pressure.",
+      "voiceover_hu": "Játssz ingyen offline. Támogasd a fejlesztést csak akkor, ha tényleg tetszik."
+    }
+  ]
+}

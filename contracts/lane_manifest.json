@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0.0",
+  "project": "KAIP-OMEGA-FORGE v1.0",
+  "kernel_standard": "KaiP v5.2",
+  "repo_root": ".",
+  "git_policy": {
+    "main_branch": "main",
+    "main_immutable": true,
+    "active_feature_branch": "feat/omega-forge-v1",
+    "sandbox_branch_prefix": "sandbox/",
+    "remote_push_allowed": false,
+    "remote_push_requires": "HUMAN_INDIT_STOP_GATE_2"
+  },
+  "model_routing": {
+    "orchestrator": "Reasoning high",
+    "verifier": "Reasoning high",
+    "workers": "Fast medium",
+    "same_model_builder_verifier_forbidden": true
+  },
+  "stop_gates": [
+    {
+      "id": "STOP-1",
+      "rule": "P0-2",
+      "scope": "Permanent deletion of files, branches, or external resources",
+      "required_token": "INDÍT"
+    },
+    {
+      "id": "STOP-2",
+      "rule": "P0-2",
+      "scope": "External publish, Google Play upload, video post, git push, email, or financial action",
+      "required_token": "INDÍT"
+    },
+    {
+      "id": "STOP-3",
+      "rule": "P0-2",
+      "scope": "Unrequested kernel or core governance rewrite (00_core/, AGENTS.md)",
+      "required_token": "INDÍT"
+    }
+  ],
+  "shared_append_only": {
+    "board_log": "00_core/memory/board.log",
+    "lane_results_dir": "00_core/memory/results/"
+  },
+  "coordinator_owned_globs": [
+    "AGENTS.md",
+    "contracts/event_schema.json",
+    "contracts/lane_manifest.json",
+    "contracts/pinned_actions.json",
+    "contracts/toolchain_facts.json",
+    "00_core/memory/task_plan.md"
+  ],
+  "scribe_owned_globs": [
+    "00_core/memory/learnings.md",
+    "00_core/sync_hub/rule-tests.tsv"
+  ],
+  "lanes": [
+    {
+      "lane_id": "LANE-FORGE",
+      "role": "Godot 4.7.2 Android 3D Builder & Pinned CI Pipeline",
+      "model_tier": "Fast medium",
+      "owned_globs": [
+        "lanes/forge/**",
+        ".github/workflows/forge-*.yml",
+        "contracts/events/forge.build.green*.json",
+        "00_core/memory/results/LANE-FORGE.md"
+      ],
+      "read_only_globs": [
+        "AGENTS.md",
+        "contracts/event_schema.json",
+        "contracts/lane_manifest.json",
+        "contracts/pinned_actions.json",
+        "contracts/toolchain_facts.json"
+      ],
+      "forbidden_globs": [
+        "lanes/revenue/**",
+        "lanes/radar/**",
+        "lanes/zik_body/**",
+        "lanes/cia_redteam/**",
+        "00_core/sync_hub/**",
+        "03_revenue/**",
+        "04_knowledge/**"
+      ],
+      "emits_events": [
+        "forge.build.green"
+      ],
+      "consumes_events": [],
+      "max_retries": 2
+    },
+    {
+      "lane_id": "LANE-REVENUE",
+      "role": "Feher-Uzem v2.0 MoR Funnel, Landing Page, Video Script & Preview Media",
+      "model_tier": "Fast medium",
+      "owned_globs": [
+        "lanes/revenue/**",
+        "03_revenue/**",
+        "contracts/events/revenue.bundle.ready*.json",
+        "00_core/memory/results/LANE-REVENUE.md"
+      ],
+      "read_only_globs": [
+        "AGENTS.md",
+        "contracts/event_schema.json",
+        "contracts/lane_manifest.json",
+        "contracts/toolchain_facts.json",
+        "contracts/events/forge.build.green*.json"
+      ],
+      "forbidden_globs": [
+        "lanes/forge/**",
+        "lanes/radar/**",
+        "lanes/zik_body/**",
+        "lanes/cia_redteam/**",
+        ".github/workflows/**",
+        "00_core/sync_hub/**",
+        "04_knowledge/**"
+      ],
+      "emits_events": [
+        "revenue.bundle.ready"
+      ],
+      "consumes_events": [
+        "forge.build.green"
+      ],
+      "max_retries": 2
+    },
+    {
+      "lane_id": "LANE-RADAR",
+      "role": "OSS Radar, License & OWASP ASI06 Sanitizer, Sandbox PR Proposer",
+      "model_tier": "Fast medium",
+      "owned_globs": [
+        "lanes/radar/**",
+        "04_knowledge/**",
+        "contracts/events/radar.pr.proposed*.json",
+        "00_core/memory/results/LANE-RADAR.md"
+      ],
+      "read_only_globs": [
+        "AGENTS.md",
+        "contracts/event_schema.json",
+        "contracts/lane_manifest.json",
+        "contracts/toolchain_facts.json"
+      ],
+      "forbidden_globs": [
+        "lanes/forge/**",
+        "lanes/revenue/**",
+        "lanes/zik_body/**",
+        "lanes/cia_redteam/**",
+        ".github/workflows/**",
+        "00_core/sync_hub/**",
+        "00_core/memory/learnings.md",
+        "03_revenue/**"
+      ],
+      "branch_constraint": "^sandbox/[a-z0-9][a-z0-9._/-]{1,80}$",
+      "emits_events": [
+        "radar.pr.proposed"
+      ],
+      "consumes_events": [],
+      "max_retries": 2
+    },
+    {
+      "lane_id": "LANE-ZIK-BODY",
+      "role": "Offline ZIK v4.0 3D Avatar GLB Generator, Command Dispatcher & KILL_SWITCH Guard",
+      "model_tier": "Fast medium",
+      "owned_globs": [
+        "lanes/zik_body/**",
+        "contracts/events/zik.command.dispatched*.json",
+        "00_core/memory/results/LANE-ZIK-BODY.md"
+      ],
+      "read_only_globs": [
+        "AGENTS.md",
+        "contracts/event_schema.json",
+        "contracts/lane_manifest.json",
+        "contracts/toolchain_facts.json"
+      ],
+      "forbidden_globs": [
+        "lanes/forge/**",
+        "lanes/revenue/**",
+        "lanes/radar/**",
+        "lanes/cia_redteam/**",
+        ".github/workflows/**",
+        "00_core/sync_hub/**",
+        "03_revenue/**",
+        "04_knowledge/**"
+      ],
+      "emits_events": [
+        "zik.command.dispatched"
+      ],
+      "consumes_events": [],
+      "max_retries": 2
+    },
+    {
+      "lane_id": "LANE-CIA-REDTEAM",
+      "role": "Independent 4-Layer Verifier & Red-Team Security/Compliance Auditor",
+      "model_tier": "Reasoning high",
+      "owned_globs": [
+        "lanes/cia_redteam/**",
+        "contracts/events/cia.audit.verdict*.json",
+        "00_core/memory/results/LANE-CIA-REDTEAM.md"
+      ],
+      "read_only_globs": [
+        "**"
+      ],
+      "forbidden_globs": [
+        "lanes/forge/**",
+        "lanes/revenue/**",
+        "lanes/radar/**",
+        "lanes/zik_body/**",
+        ".github/workflows/**",
+        "03_revenue/**",
+        "04_knowledge/**"
+      ],
+      "emits_events": [
+        "cia.audit.verdict"
+      ],
+      "consumes_events": [
+        "forge.build.green",
+        "revenue.bundle.ready",
+        "radar.pr.proposed",
+        "zik.command.dispatched"
+      ],
+      "verdict_enum": [
+        "JÓVÁHAGYVA",
+        "VISSZADOBVA",
+        "BLOKKOLVA"
+      ],
+      "max_retries": 2
+    }
+  ]
+}

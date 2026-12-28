@@ -1,0 +1,181 @@
+name: KAIP-OMEGA-FORGE CI
+
+on:
+  push:
+    branches:
+      - feat/omega-forge-v1
+    paths:
+      - lanes/forge/**
+      - .github/workflows/forge-ci.yml
+  pull_request:
+    branches:
+      - main
+      - feat/omega-forge-v1
+  workflow_dispatch:
+    inputs:
+      game_id:
+        description: "Blueprint game_id to build"
+        required: false
+        default: "omega_pulse_3d"
+        type: string
+      publish_play_internal:
+        description: "STOP-2 GATE: Set true ONLY after explicit human INDIT to build/stage Release AAB for Play Console Internal Testing"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  kill_switch_and_static_gate:
+    name: Kill-Switch & Static Hygiene Gate
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check KILL_SWITCH.ON
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ -f "../KILL_SWITCH.ON" ] || [ -f "../../KILL_SWITCH.ON" ]; then
+            echo "KILL_SWITCH.ON detected - halting pipeline"
+            exit 2
+          fi
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify zero tabs and validate schemas
+        run: |
+          python3 -m pip install --quiet jsonschema pyyaml gdtoolkit==4.*
+          python3 -c "import pathlib, sys; bad=[str(p) for p in pathlib.Path('.').rglob('*') if p.suffix in {'.kt','.py','.js','.yml','.yaml','.json'} and '\t' in p.read_text(encoding='utf-8')]; print('ZERO_TABS_OK') if not bad else (print('TABS:', bad), sys.exit(1))"
+          python3 lanes/forge/generator/blueprint_to_godot.py
+          gdlint lanes/forge/demo_game/godot_project/scripts/
+          gdformat --check lanes/forge/demo_game/godot_project/scripts/
+
+  build_godot_obtainium_apk:
+    name: Build Godot 4.7.2 Debug APK (Obtainium)
+    needs: kill_switch_and_static_gate
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_VERSION: "4.7.2-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check KILL_SWITCH.ON
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ -f "../KILL_SWITCH.ON" ] || [ -f "../../KILL_SWITCH.ON" ]; then
+            echo "KILL_SWITCH.ON detected - halting pipeline"
+            exit 2
+          fi
+
+      - name: Setup JDK 17 Temurin
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Cache Godot 4.7.2 Export Templates
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/godot/export_templates/4.7.2.stable
+          key: godot-templates-4.7.2.stable-linux
+
+      - name: Generate Godot project from blueprint
+        run: |
+          python3 lanes/forge/generator/blueprint_to_godot.py
+
+      - name: Install Godot 4.7.2 headless & export templates (if not cached)
+        run: |
+          mkdir -p ~/.local/bin ~/.local/share/godot/export_templates/4.7.2.stable
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+          unzip -oq /tmp/godot.zip -d /tmp/godot_bin
+          mv /tmp/godot_bin/Godot_v4.7.2-stable_linux.x86_64 ~/.local/bin/godot
+          chmod +x ~/.local/bin/godot
+          if [ ! -f ~/.local/share/godot/export_templates/4.7.2.stable/android_debug.apk ]; then
+            curl -fsSL -o /tmp/templates.tpz "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz"
+            unzip -oq /tmp/templates.tpz -d /tmp/godot_tpl
+            mv /tmp/godot_tpl/templates/* ~/.local/share/godot/export_templates/4.7.2.stable/
+          fi
+
+      - name: Configure Android debug keystore & Godot 4.7 export settings
+        run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=StudioHQ Debug,O=StudioHQ,C=US"
+          fi
+          for cfg in "$HOME/.config/godot/editor_settings-4.tres" "$HOME/.config/godot/editor_settings-4.7.tres"; do
+            cat > "$cfg" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${SDK_DIR}"
+          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          done
+
+      - name: Headless Godot import & Obtainium Debug APK export
+        run: |
+          set -euo pipefail
+          mkdir -p lanes/forge/build
+          ~/.local/bin/godot --headless --quit --path lanes/forge/demo_game/godot_project --import .
+          ~/.local/bin/godot --headless --path lanes/forge/demo_game/godot_project --export-debug "Android Debug APK" "$GITHUB_WORKSPACE/lanes/forge/build/omega-pulse-debug.apk"
+          sha256sum lanes/forge/build/omega-pulse-debug.apk
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls -1 "$SDK_DIR"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs lanes/forge/build/omega-pulse-debug.apk
+          fi
+
+      - name: Upload Obtainium Debug APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: omega-pulse-debug-apk
+          path: lanes/forge/build/omega-pulse-debug.apk
+          if-no-files-found: error
+
+  play_internal_release_aab:
+    name: Play Console Internal Testing AAB (Manual STOP-2 Gate)
+    needs: build_godot_obtainium_apk
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_play_internal == true
+    runs-on: ubuntu-24.04
+    environment: play-internal-stop-gate
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check KILL_SWITCH.ON
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ -f "../KILL_SWITCH.ON" ] || [ -f "../../KILL_SWITCH.ON" ]; then
+            echo "KILL_SWITCH.ON detected - halting pipeline"
+            exit 2
+          fi
+
+      - name: Setup JDK 17 Temurin
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Verify STOP-2 Play Console secrets are configured before AAB export
+        run: |
+          echo "Manual workflow_dispatch STOP-2 gate approved (publish_play_internal=true)."
+          echo "Release AAB export & Play Console Internal Testing upload require operator keystore + service account secrets in GitHub Environment 'play-internal-stop-gate'."

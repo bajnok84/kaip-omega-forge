@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "cia-audit-verdict-20261228t120942z",
+  "event_type": "cia.audit.verdict",
+  "producer_lane": "LANE-CIA-REDTEAM",
+  "timestamp_utc": "2026-12-28T12:09:42Z",
+  "trace_id": "omega-forge-v1-cia-audit",
+  "payload": {
+    "target_lane": "ALL",
+    "verdict": "JÓVÁHAGYVA",
+    "layers": [
+      {
+        "layer_id": "L1",
+        "name": "DRY-RUN & Supply Chain",
+        "status": "PASS",
+        "evidence": "scanned=56 code files, syntax_ok=37, tabs=0, pii_secrets=0, sha_uses=29 (invalid=0), findings=0"
+      },
+      {
+        "layer_id": "L2",
+        "name": "Security, License & Play Policy",
+        "status": "PASS",
+        "evidence": "security_checks=32/32, findings=0"
+      },
+      {
+        "layer_id": "L3",
+        "name": "SANDBOX Artifacts & E2E Event Contract",
+        "status": "PASS",
+        "evidence": "events=4/4, apk_bytes=28402604, apksigner_rc=0, zik_qa=True, zik_tris=1844, radar_tests=10, findings=0"
+      },
+      {
+        "layer_id": "L4",
+        "name": "UX Mystery-Shopper & Adversarial Probes",
+        "status": "PASS",
+        "evidence": "landing_csp=1, ext_cdns=0, paparazzi=1, radar_probes_ok=True, zik_ks_halt=True, findings=0"
+      }
+    ],
+    "findings": [],
+    "retry_count": 0
+  }
+}

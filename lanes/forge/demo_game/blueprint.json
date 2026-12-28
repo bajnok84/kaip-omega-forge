@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "game_id": "omega_pulse_3d",
+  "title": "Omega Pulse 3D",
+  "version": "1.0.0",
+  "license_spdx": "MIT",
+  "package_name": "com.kaip.omegapulse3d",
+  "viewport": {
+    "width": 1080,
+    "height": 1920,
+    "orientation": "portrait",
+    "stretch_mode": "canvas_items",
+    "stretch_aspect": "keep"
+  },
+  "rendering": {
+    "renderer": "mobile",
+    "import_etc2_astc": true,
+    "physics_engine": "Jolt Physics"
+  },
+  "gameplay": {
+    "player_speed": 9.0,
+    "lane_bounds_x": 4.2,
+    "spawn_interval_sec": 0.95,
+    "hazard_speed": 10.5,
+    "orb_speed": 8.5,
+    "win_score": 100,
+    "points_per_orb": 10,
+    "starting_lives": 3
+  },
+  "colors": {
+    "player": "#00E5FF",
+    "orb": "#00FF88",
+    "hazard": "#FF3366",
+    "arena": "#121629"
+  },
+  "hud": {
+    "title_text": "OMEGA PULSE 3D",
+    "win_text": "STAGE CLEAR!",
+    "lose_text": "SIGNAL LOST"
+  }
+}

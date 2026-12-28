@@ -1,0 +1,121 @@
+name: ZIK Body GLB & Sideload APK CI
+
+on:
+  push:
+    branches:
+      - feat/omega-forge-v1
+    paths:
+      - "lanes/zik_body/**"
+      - ".github/workflows/zik-body-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "lanes/zik_body/**"
+      - ".github/workflows/zik-body-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  glb-qa:
+    name: Generate & Verify ZIK v4.0 GLB
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check KILL_SWITCH.ON
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ -f "lanes/zik_body/KILL_SWITCH.ON" ]; then
+            echo "KILL_SWITCH_ACTIVE: Halting CI job."
+            exit 42
+          fi
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies (MIT/BSD)
+        run: python3 -m pip install --no-cache-dir numpy pillow jsonschema pyyaml
+
+      - name: Generate ZIK v4.0 Overlay-Lite GLB
+        run: python3 lanes/zik_body/avatar_pipeline/generate_zik_overlay_glb.py --output lanes/zik_body/assets/zik_v4_overlay_lite.glb
+
+      - name: Verify GLB & Write qa_report.json
+        run: python3 lanes/zik_body/avatar_pipeline/verify_zik_glb.py --glb lanes/zik_body/assets/zik_v4_overlay_lite.glb --report lanes/zik_body/qa_report.json
+
+      - name: Run ZIK pipeline verification suite
+        run: python3 lanes/zik_body/avatar_pipeline/test_zik_pipeline.py
+
+      - name: Assert qa_report.json pass == true
+        run: |
+          python3 -c "import json, sys; r=json.load(open('lanes/zik_body/qa_report.json')); assert r['pass'] is True, r; print('QA_REPORT_PASS')"
+
+      - name: Upload GLB and QA Report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zik-v4-overlay-glb
+          path: |
+            lanes/zik_body/assets/zik_v4_overlay_lite.glb
+            lanes/zik_body/qa_report.json
+
+  android-sideload-apk:
+    name: Build Obtainium-Ready Sideload APK
+    needs: glb-qa
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check KILL_SWITCH.ON
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ -f "lanes/zik_body/KILL_SWITCH.ON" ]; then
+            echo "KILL_SWITCH_ACTIVE: Halting Android APK job."
+            exit 42
+          fi
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Gradle packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-zik-${{ hashFiles('lanes/zik_body/android_app/**/*.kts') }}
+
+      - name: Generate GLB into Android assets
+        run: |
+          python3 -m pip install --no-cache-dir numpy pillow
+          mkdir -p lanes/zik_body/android_app/src/main/assets
+          python3 lanes/zik_body/avatar_pipeline/generate_zik_overlay_glb.py --output lanes/zik_body/android_app/src/main/assets/zik_v4_overlay_lite.glb
+
+      - name: Ensure Gradle 8.10.2 for AGP 8.5.2 & Assemble Sideload Debug APK (No Play Store Upload)
+        working-directory: lanes/zik_body/android_app
+        run: |
+          set -euo pipefail
+          GRADLE_BIN="$(command -v gradle || true)"
+          if [ -z "$GRADLE_BIN" ] || ! "$GRADLE_BIN" --version | grep -qE 'Gradle 8\.(7|8|9|10|11|12|13|14)\.'; then
+            curl -fsSL -o /tmp/gradle-8.10.2-bin.zip "https://services.gradle.org/distributions/gradle-8.10.2-bin.zip"
+            unzip -oq /tmp/gradle-8.10.2-bin.zip -d /tmp/gradle8
+            GRADLE_BIN="/tmp/gradle8/gradle-8.10.2/bin/gradle"
+          fi
+          "$GRADLE_BIN" testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Upload Sideload APK Artifact (Obtainium-ready)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zik-overlay-sideload-apk
+          path: lanes/zik_body/android_app/build/outputs/apk/debug/*.apk
