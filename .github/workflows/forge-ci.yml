@@ -106,12 +106,44 @@ jobs:
             mv /tmp/godot_tpl/templates/* ~/.local/share/godot/export_templates/4.7.2.stable/
           fi
 
+      - name: Configure Android debug keystore & Godot 4.7 export settings
+        run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=StudioHQ Debug,O=StudioHQ,C=US"
+          fi
+          for cfg in "$HOME/.config/godot/editor_settings-4.tres" "$HOME/.config/godot/editor_settings-4.7.tres"; do
+            cat > "$cfg" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/android_sdk_path = "${SDK_DIR}"
+          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          done
+
       - name: Headless Godot import & Obtainium Debug APK export
         run: |
+          set -euo pipefail
           mkdir -p lanes/forge/build
           ~/.local/bin/godot --headless --quit --path lanes/forge/demo_game/godot_project --import .
           ~/.local/bin/godot --headless --path lanes/forge/demo_game/godot_project --export-debug "Android Debug APK" "$GITHUB_WORKSPACE/lanes/forge/build/omega-pulse-debug.apk"
           sha256sum lanes/forge/build/omega-pulse-debug.apk
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls -1 "$SDK_DIR"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs lanes/forge/build/omega-pulse-debug.apk
+          fi
 
       - name: Upload Obtainium Debug APK artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -5,19 +5,25 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import sys
 
 
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 KILL_SWITCH_CANDIDATES = (
-    pathlib.Path("/home/antigravity/AI/KILL_SWITCH.ON"),
-    pathlib.Path("/home/antigravity/AI/02_products/omega_forge/KILL_SWITCH.ON"),
+    REPO_ROOT / "KILL_SWITCH.ON",
+    REPO_ROOT.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "KILL_SWITCH.ON",
     pathlib.Path("KILL_SWITCH.ON"),
 )
 
 
 def check_kill_switch() -> None:
-    """Abort immediately if any KILL_SWITCH.ON sentinel exists."""
+    """Abort immediately if any KILL_SWITCH.ON sentinel or env var exists."""
+    if os.environ.get("KILL_SWITCH", "").strip().upper() in {"1", "ON", "TRUE"}:
+        print("KILL_SWITCH_ACTIVE: env KILL_SWITCH", file=sys.stderr)
+        sys.exit(2)
     for candidate in KILL_SWITCH_CANDIDATES:
         if candidate.exists():
             print(f"KILL_SWITCH_ACTIVE: {candidate}", file=sys.stderr)

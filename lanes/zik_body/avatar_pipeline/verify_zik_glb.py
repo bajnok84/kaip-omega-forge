@@ -28,21 +28,27 @@ PII_PATTERN = re.compile(
     r"(BEGIN (RSA|OPENSSH|EC|PGP) PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|[A-Za-z0-9._%+-]+@(gmail|yahoo|outlook|hotmail)\.)"
 )
 
+REPO_ROOT = Path(__file__).resolve().parents[3]
 KILL_SWITCH_CANDIDATES = [
-    Path("/home/antigravity/AI/KILL_SWITCH.ON"),
-    Path("/home/antigravity/AI/02_products/omega_forge/KILL_SWITCH.ON"),
-    Path("/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/KILL_SWITCH.ON"),
+    REPO_ROOT / "KILL_SWITCH.ON",
+    REPO_ROOT / "lanes" / "zik_body" / "KILL_SWITCH.ON",
+    REPO_ROOT.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "KILL_SWITCH.ON",
     Path("KILL_SWITCH.ON"),
 ]
 
 
 def check_kill_switch(extra_path: str | None = None) -> None:
+    if os.environ.get("KILL_SWITCH", "").strip().upper() in {"1", "ON", "TRUE"}:
+        print("KILL_SWITCH_ACTIVE: Halting QA verifier because env KILL_SWITCH is active.", file=sys.stderr)
+        sys.exit(42)
     candidates = list(KILL_SWITCH_CANDIDATES)
     if extra_path:
         candidates.insert(0, Path(extra_path))
-    env_ks = os.environ.get("KAIP_KILL_SWITCH_PATH")
-    if env_ks:
-        candidates.insert(0, Path(env_ks))
+    for env_key in ("KAIP_KILL_SWITCH_PATH", "KILL_SWITCH_FILE"):
+        env_ks = os.environ.get(env_key)
+        if env_ks:
+            candidates.insert(0, Path(env_ks))
     for p in candidates:
         if p.exists():
             print(f"KILL_SWITCH_ACTIVE: Halting QA verifier because {p} exists.", file=sys.stderr)
@@ -157,10 +163,14 @@ def verify_glb(glb_path: Path, report_path: Path) -> Dict[str, Any]:
             errors.append(f"Animation '{anim.get('name')}' has empty samplers or channels")
 
     passed = len(errors) == 0
+    try:
+        glb_path_str = str(glb_path.resolve().relative_to(REPO_ROOT.resolve()))
+    except ValueError:
+        glb_path_str = str(glb_path)
     report = {
         "schema_version": "1.0.0",
         "pass": passed,
-        "glb_path": str(glb_path),
+        "glb_path": glb_path_str,
         "sha256": sha256,
         "gltf_version": asset.get("version"),
         "magic": "glTF",
@@ -190,12 +200,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="KaiP ZIK v4.0 Overlay-Lite GLB QA Verifier")
     parser.add_argument(
         "--glb",
-        default="/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/assets/zik_v4_overlay_lite.glb",
+        default=str(REPO_ROOT / "lanes" / "zik_body" / "assets" / "zik_v4_overlay_lite.glb"),
         help="Input .glb path",
     )
     parser.add_argument(
         "--report",
-        default="/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/qa_report.json",
+        default=str(REPO_ROOT / "lanes" / "zik_body" / "qa_report.json"),
         help="Output qa_report.json path",
     )
     parser.add_argument("--kill-switch-file", default=None, help="Optional KILL_SWITCH.ON path")

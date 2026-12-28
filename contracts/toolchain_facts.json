@@ -5,9 +5,9 @@
   "tools": {
     "godot": {
       "status": "AVAILABLE",
-      "path": "/home/antigravity/.local/bin/godot",
+      "path": "$HOME/.local/bin/godot",
       "version": "4.7.2.stable.official.ed1daf0bf",
-      "export_templates_dir": "/home/antigravity/.local/share/godot/export_templates/4.7.2.stable"
+      "export_templates_dir": "$HOME/.local/share/godot/export_templates/4.7.2.stable"
     },
     "java": {
       "status": "AVAILABLE",
@@ -28,7 +28,7 @@
       "android_sdk_root": "/opt/android-sdk",
       "adb_path": "/opt/android-sdk/platform-tools/adb",
       "sdkmanager_path": "/opt/android-sdk/cmdline-tools/latest/bin/sdkmanager",
-      "debug_keystore": "/home/antigravity/.android/debug.keystore",
+      "debug_keystore": "$HOME/.android/debug.keystore",
       "platforms": [
         "android-34",
         "android-35",

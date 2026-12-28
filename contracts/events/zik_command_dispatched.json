@@ -9,8 +9,8 @@
     "intent": "START_SWARM",
     "action": "DISPATCH_OMEGA_FORGE",
     "kill_switch_triggered": false,
-    "glb_path": "/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/assets/zik_v4_overlay_lite.glb",
-    "qa_report_path": "/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/qa_report.json",
+    "glb_path": "lanes/zik_body/assets/zik_v4_overlay_lite.glb",
+    "qa_report_path": "lanes/zik_body/qa_report.json",
     "offline_only": true
   }
 }

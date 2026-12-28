@@ -3,6 +3,7 @@ package com.kaip.zik.overlay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import io.github.sceneview.Scene
@@ -35,7 +36,7 @@ fun ZikSceneViewHost(
     }
 
     val targetAnim = if (isListening) "listening_pulse" else "idle_breath"
-    modelNode.playingAnimations[targetAnim] ?: run {
+    LaunchedEffect(modelNode, targetAnim) {
         modelNode.playAnimation(targetAnim, loop = true)
     }
 

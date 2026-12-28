@@ -34,7 +34,7 @@ from lanes.radar.src.sandbox_pr_guard import (
     validate_sandbox_branch,
 )
 
-REPO_ROOT = Path("/home/antigravity/AI/02_products/omega_forge")
+REPO_ROOT = Path(__file__).resolve().parents[3]
 EVENT_SCHEMA_PATH = REPO_ROOT / "contracts" / "event_schema.json"
 
 

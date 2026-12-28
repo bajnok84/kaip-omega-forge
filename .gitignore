@@ -5,6 +5,15 @@ __pycache__/
 # Godot local import cache
 lanes/forge/demo_game/godot_project/.godot/
 
-# Large generated APK binaries (kept on disk for local verification; excluded from Git objects)
+# Large generated APK & MP4 binaries (built in CI / locally; excluded from Git objects)
 lanes/forge/build/*.apk
 lanes/forge/build/*.apk.idsig
+lanes/revenue/output/*/*.mp4
+
+# Android Gradle local build artifacts
+lanes/zik_body/android_app/build/
+lanes/zik_body/android_app/.gradle/
+lanes/zik_body/android_app/src/main/assets/*.glb
+lanes/forge/android_host/build/
+lanes/forge/android_host/.gradle/
+lanes/forge/android_host/app/build/

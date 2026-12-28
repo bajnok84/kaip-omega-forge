@@ -1,6 +1,12 @@
 name: LANE-REVENUE Media & Bundle Render
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - lanes/revenue/**
+      - .github/workflows/revenue-media.yml
   workflow_dispatch:
     inputs:
       publish_external:
@@ -64,4 +70,4 @@ jobs:
           name: omega-pulse-3d-revenue-bundle
           path: |
             contracts/events/revenue_bundle_ready.json
-            /home/antigravity/AI/03_revenue/omega_pulse_3d/
+            lanes/revenue/output/omega_pulse_3d/

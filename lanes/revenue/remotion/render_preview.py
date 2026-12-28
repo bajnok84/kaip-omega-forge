@@ -13,15 +13,21 @@ import tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 
-AI_ROOT = pathlib.Path("/home/antigravity/AI")
-REPO_ROOT = AI_ROOT / "02_products" / "omega_forge"
-OUTPUT_DIR = AI_ROOT / "03_revenue" / "omega_pulse_3d"
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+OUTPUT_DIR = pathlib.Path(
+    os.environ.get(
+        "OMEGA_REVENUE_OUTPUT_DIR",
+        str(REPO_ROOT / "lanes" / "revenue" / "output" / "omega_pulse_3d"),
+    )
+)
 
 KILL_SWITCH_CANDIDATES = [
-    AI_ROOT / "KILL_SWITCH.ON",
-    AI_ROOT / "00_core" / "KILL_SWITCH.ON",
     REPO_ROOT / "KILL_SWITCH.ON",
     REPO_ROOT / "lanes" / "revenue" / "KILL_SWITCH.ON",
+    REPO_ROOT.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "00_core" / "KILL_SWITCH.ON",
+    pathlib.Path("KILL_SWITCH.ON"),
 ]
 
 WIDTH = 1080

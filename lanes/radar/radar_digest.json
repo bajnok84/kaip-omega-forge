@@ -5,7 +5,7 @@
   "accepted_count": 1,
   "rejected_count": 0,
   "rejected": [],
-  "event_path": "/home/antigravity/AI/02_products/omega_forge/contracts/events/radar_pr_proposed.json",
+  "event_path": "contracts/events/radar_pr_proposed.json",
   "records": [
     {
       "source_url": "https://github.com/microsoft/TRELLIS",

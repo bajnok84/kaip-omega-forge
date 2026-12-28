@@ -9,10 +9,10 @@
     "game_id": "omega_pulse_3d",
     "title": "Omega Pulse 3D",
     "version": "1.0.0",
-    "apk_path": "/home/antigravity/AI/02_products/omega_forge/lanes/forge/build/omega-pulse-debug.apk",
+    "apk_path": "lanes/forge/build/omega-pulse-debug.apk",
     "apk_sha256": "10172899ea6351af449d8797487aed400d4231504a563e74f5be3f5faf7bbfda",
-    "build_log_path": "/home/antigravity/AI/02_products/omega_forge/lanes/forge/build/forge_build.log",
+    "build_log_path": "lanes/forge/build/forge_build.log",
     "license_spdx": "MIT",
-    "ci_workflow_path": "/home/antigravity/AI/02_products/omega_forge/.github/workflows/forge-ci.yml"
+    "ci_workflow_path": ".github/workflows/forge-ci.yml"
   }
 }

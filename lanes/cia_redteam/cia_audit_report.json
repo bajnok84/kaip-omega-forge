@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0.0",
-  "timestamp_utc": "2026-12-28T01:20:11Z",
+  "timestamp_utc": "2026-12-28T12:09:42Z",
   "auditor": "LANE-CIA-REDTEAM",
   "overall_verdict": "JÓVÁHAGYVA",
-  "retry_count": 1,
+  "retry_count": 0,
   "layers": [
     {
       "layer_id": "L1",
       "name": "DRY-RUN & Supply Chain",
       "status": "PASS",
-      "evidence": "scanned=54 code files, syntax_ok=36, tabs=0, pii_secrets=0, sha_uses=28 (invalid=0), findings=0"
+      "evidence": "scanned=56 code files, syntax_ok=37, tabs=0, pii_secrets=0, sha_uses=29 (invalid=0), findings=0"
     },
     {
       "layer_id": "L2",
@@ -74,11 +74,11 @@
   },
   "metrics": {
     "L1": {
-      "files_scanned": 54,
-      "syntax_checked": 36,
+      "files_scanned": 56,
+      "syntax_checked": 37,
       "tab_violations": 0,
       "pii_violations": 0,
-      "uses_checked": 28,
+      "uses_checked": 29,
       "uses_invalid": 0
     },
     "L2": {
@@ -93,17 +93,18 @@
         "revenue.bundle.ready",
         "zik.command.dispatched"
       ],
+      "apk_mode": "local_binary_verified",
       "apk_bytes": 28402604,
       "apk_sha256": "10172899ea6351af449d8797487aed400d4231504a563e74f5be3f5faf7bbfda",
       "apksigner_exit": 0,
       "preview_png": {
-        "path": "/home/antigravity/AI/03_revenue/omega_pulse_3d/preview_3s_frame.png",
+        "path": "lanes/revenue/output/omega_pulse_3d/preview_3s_frame.png",
         "width": 1080,
         "height": 1920,
         "stddev_max": 40.79
       },
       "preview_mp4": {
-        "path": "/home/antigravity/AI/03_revenue/omega_pulse_3d/preview_3s_9x16.mp4",
+        "path": "lanes/revenue/output/omega_pulse_3d/preview_3s_9x16.mp4",
         "bytes": 167035,
         "duration_s": 3.0
       },

@@ -17,11 +17,13 @@ from .asi06_sanitizer import SanitizationError, SanitizedRadarRecord, sanitize_r
 from .sandbox_pr_guard import build_radar_pr_event, emit_radar_pr_event
 
 DEFAULT_TIMEOUT_SEC = 8.0
+REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_KILL_SWITCH_PATHS = (
-    Path("/home/antigravity/AI/KILL_SWITCH.ON"),
-    Path("/home/antigravity/AI/02_products/omega_forge/KILL_SWITCH.ON"),
+    REPO_ROOT / "KILL_SWITCH.ON",
+    REPO_ROOT.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "KILL_SWITCH.ON",
+    Path("KILL_SWITCH.ON"),
 )
-REPO_ROOT = Path("/home/antigravity/AI/02_products/omega_forge")
 DEFAULT_SCHEMA_PATH = REPO_ROOT / "contracts" / "event_schema.json"
 DEFAULT_EVENT_OUT = REPO_ROOT / "contracts" / "events" / "radar_pr_proposed.json"
 DEFAULT_DIGEST_OUT = REPO_ROOT / "lanes" / "radar" / "radar_digest.json"
@@ -201,6 +203,11 @@ def run_radar(
     )
     emit_radar_pr_event(event_data, output_path=event_out, schema_path=schema_path)
 
+    try:
+        event_path_str = str(event_out.resolve().relative_to(REPO_ROOT.resolve()))
+    except ValueError:
+        event_path_str = str(event_out)
+
     digest = {
         "mode": mode,
         "status": status,
@@ -208,7 +215,7 @@ def run_radar(
         "accepted_count": len(sanitized_records),
         "rejected_count": len(rejected),
         "rejected": rejected,
-        "event_path": str(event_out),
+        "event_path": event_path_str,
         "records": [
             {
                 "source_url": r.source_url,

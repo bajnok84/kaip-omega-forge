@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "project": "KAIP-OMEGA-FORGE v1.0",
   "kernel_standard": "KaiP v5.2",
-  "repo_root": "/home/antigravity/AI/02_products/omega_forge",
+  "repo_root": ".",
   "git_policy": {
     "main_branch": "main",
     "main_immutable": true,
@@ -38,8 +38,8 @@
     }
   ],
   "shared_append_only": {
-    "board_log": "/home/antigravity/AI/00_core/memory/board.log",
-    "lane_results_dir": "/home/antigravity/AI/00_core/memory/results/"
+    "board_log": "00_core/memory/board.log",
+    "lane_results_dir": "00_core/memory/results/"
   },
   "coordinator_owned_globs": [
     "AGENTS.md",
@@ -47,11 +47,11 @@
     "contracts/lane_manifest.json",
     "contracts/pinned_actions.json",
     "contracts/toolchain_facts.json",
-    "/home/antigravity/AI/00_core/memory/task_plan.md"
+    "00_core/memory/task_plan.md"
   ],
   "scribe_owned_globs": [
-    "/home/antigravity/AI/00_core/memory/learnings.md",
-    "/home/antigravity/AI/00_core/sync_hub/rule-tests.tsv"
+    "00_core/memory/learnings.md",
+    "00_core/sync_hub/rule-tests.tsv"
   ],
   "lanes": [
     {
@@ -62,7 +62,7 @@
         "lanes/forge/**",
         ".github/workflows/forge-*.yml",
         "contracts/events/forge.build.green*.json",
-        "/home/antigravity/AI/00_core/memory/results/LANE-FORGE.md"
+        "00_core/memory/results/LANE-FORGE.md"
       ],
       "read_only_globs": [
         "AGENTS.md",
@@ -76,9 +76,9 @@
         "lanes/radar/**",
         "lanes/zik_body/**",
         "lanes/cia_redteam/**",
-        "/home/antigravity/AI/00_core/sync_hub/**",
-        "/home/antigravity/AI/03_revenue/**",
-        "/home/antigravity/AI/04_knowledge/**"
+        "00_core/sync_hub/**",
+        "03_revenue/**",
+        "04_knowledge/**"
       ],
       "emits_events": [
         "forge.build.green"
@@ -92,9 +92,9 @@
       "model_tier": "Fast medium",
       "owned_globs": [
         "lanes/revenue/**",
-        "/home/antigravity/AI/03_revenue/**",
+        "03_revenue/**",
         "contracts/events/revenue.bundle.ready*.json",
-        "/home/antigravity/AI/00_core/memory/results/LANE-REVENUE.md"
+        "00_core/memory/results/LANE-REVENUE.md"
       ],
       "read_only_globs": [
         "AGENTS.md",
@@ -109,8 +109,8 @@
         "lanes/zik_body/**",
         "lanes/cia_redteam/**",
         ".github/workflows/**",
-        "/home/antigravity/AI/00_core/sync_hub/**",
-        "/home/antigravity/AI/04_knowledge/**"
+        "00_core/sync_hub/**",
+        "04_knowledge/**"
       ],
       "emits_events": [
         "revenue.bundle.ready"
@@ -126,9 +126,9 @@
       "model_tier": "Fast medium",
       "owned_globs": [
         "lanes/radar/**",
-        "/home/antigravity/AI/04_knowledge/**",
+        "04_knowledge/**",
         "contracts/events/radar.pr.proposed*.json",
-        "/home/antigravity/AI/00_core/memory/results/LANE-RADAR.md"
+        "00_core/memory/results/LANE-RADAR.md"
       ],
       "read_only_globs": [
         "AGENTS.md",
@@ -142,9 +142,9 @@
         "lanes/zik_body/**",
         "lanes/cia_redteam/**",
         ".github/workflows/**",
-        "/home/antigravity/AI/00_core/sync_hub/**",
-        "/home/antigravity/AI/00_core/memory/learnings.md",
-        "/home/antigravity/AI/03_revenue/**"
+        "00_core/sync_hub/**",
+        "00_core/memory/learnings.md",
+        "03_revenue/**"
       ],
       "branch_constraint": "^sandbox/[a-z0-9][a-z0-9._/-]{1,80}$",
       "emits_events": [
@@ -160,7 +160,7 @@
       "owned_globs": [
         "lanes/zik_body/**",
         "contracts/events/zik.command.dispatched*.json",
-        "/home/antigravity/AI/00_core/memory/results/LANE-ZIK-BODY.md"
+        "00_core/memory/results/LANE-ZIK-BODY.md"
       ],
       "read_only_globs": [
         "AGENTS.md",
@@ -174,9 +174,9 @@
         "lanes/radar/**",
         "lanes/cia_redteam/**",
         ".github/workflows/**",
-        "/home/antigravity/AI/00_core/sync_hub/**",
-        "/home/antigravity/AI/03_revenue/**",
-        "/home/antigravity/AI/04_knowledge/**"
+        "00_core/sync_hub/**",
+        "03_revenue/**",
+        "04_knowledge/**"
       ],
       "emits_events": [
         "zik.command.dispatched"
@@ -191,7 +191,7 @@
       "owned_globs": [
         "lanes/cia_redteam/**",
         "contracts/events/cia.audit.verdict*.json",
-        "/home/antigravity/AI/00_core/memory/results/LANE-CIA-REDTEAM.md"
+        "00_core/memory/results/LANE-CIA-REDTEAM.md"
       ],
       "read_only_globs": [
         "**"
@@ -202,8 +202,8 @@
         "lanes/radar/**",
         "lanes/zik_body/**",
         ".github/workflows/**",
-        "/home/antigravity/AI/03_revenue/**",
-        "/home/antigravity/AI/04_knowledge/**"
+        "03_revenue/**",
+        "04_knowledge/**"
       ],
       "emits_events": [
         "cia.audit.verdict"

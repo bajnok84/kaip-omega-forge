@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "event_id": "radar-pr-3cee8c716228",
+  "event_id": "radar-pr-f670fa022fa7",
   "event_type": "radar.pr.proposed",
   "producer_lane": "LANE-RADAR",
-  "timestamp_utc": "2026-12-28T01:11:05Z",
-  "trace_id": "trace-radar-ff5e43a63f14",
+  "timestamp_utc": "2026-12-28T12:06:28Z",
+  "trace_id": "trace-radar-80d6c8a65868",
   "payload": {
     "branch_name": "sandbox/radar-daily-oss",
     "source_urls": [

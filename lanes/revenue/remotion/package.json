@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build:preview": "python3 render_preview.py",
-    "check:kill-switch": "python3 -c \"import pathlib, sys; sys.exit(2 if any(pathlib.Path(p).exists() for p in ['/home/antigravity/AI/KILL_SWITCH.ON','/home/antigravity/AI/00_core/KILL_SWITCH.ON']) else 0)\""
+    "check:kill-switch": "python3 -c \"import os, pathlib, sys; sys.exit(2 if os.environ.get('KILL_SWITCH','').upper()=='ON' or any(pathlib.Path(p).exists() for p in ['KILL_SWITCH.ON','../KILL_SWITCH.ON','../../KILL_SWITCH.ON','../../../KILL_SWITCH.ON']) else 0)\""
   },
   "dependencies": {
     "react": "^19.0.0",

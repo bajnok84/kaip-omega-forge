@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "event_id": "cia-audit-verdict-20261228t012011z",
+  "event_id": "cia-audit-verdict-20261228t120942z",
   "event_type": "cia.audit.verdict",
   "producer_lane": "LANE-CIA-REDTEAM",
-  "timestamp_utc": "2026-12-28T01:20:11Z",
+  "timestamp_utc": "2026-12-28T12:09:42Z",
   "trace_id": "omega-forge-v1-cia-audit",
   "payload": {
     "target_lane": "ALL",
@@ -13,7 +13,7 @@
         "layer_id": "L1",
         "name": "DRY-RUN & Supply Chain",
         "status": "PASS",
-        "evidence": "scanned=54 code files, syntax_ok=36, tabs=0, pii_secrets=0, sha_uses=28 (invalid=0), findings=0"
+        "evidence": "scanned=56 code files, syntax_ok=37, tabs=0, pii_secrets=0, sha_uses=29 (invalid=0), findings=0"
       },
       {
         "layer_id": "L2",
@@ -35,6 +35,6 @@
       }
     ],
     "findings": [],
-    "retry_count": 1
+    "retry_count": 0
   }
 }

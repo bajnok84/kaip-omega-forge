@@ -19,7 +19,7 @@ import tempfile
 import jsonschema
 import yaml
 
-REPO = pathlib.Path("/home/antigravity/AI/02_products/omega_forge")
+REPO = pathlib.Path(__file__).resolve().parents[3]
 GEN_SCRIPT = REPO / "lanes/zik_body/avatar_pipeline/generate_zik_overlay_glb.py"
 VER_SCRIPT = REPO / "lanes/zik_body/avatar_pipeline/verify_zik_glb.py"
 QA_REPORT = REPO / "lanes/zik_body/qa_report.json"

@@ -13,20 +13,34 @@ import sys
 from typing import Any
 
 
-REPO_ROOT = pathlib.Path("/home/antigravity/AI/02_products/omega_forge")
-AI_ROOT = pathlib.Path("/home/antigravity/AI")
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 DEFAULT_EVENT_PATH = REPO_ROOT / "contracts" / "events" / "forge_build_green.json"
 ALT_EVENT_PATH = REPO_ROOT / "contracts" / "events" / "forge.build.green.json"
-OUTPUT_DIR = AI_ROOT / "03_revenue" / "omega_pulse_3d"
+OUTPUT_DIR = pathlib.Path(
+    os.environ.get(
+        "OMEGA_REVENUE_OUTPUT_DIR",
+        str(REPO_ROOT / "lanes" / "revenue" / "output" / "omega_pulse_3d"),
+    )
+)
 REVENUE_EVENT_PATH = REPO_ROOT / "contracts" / "events" / "revenue_bundle_ready.json"
 SCHEMA_PATH = REPO_ROOT / "contracts" / "event_schema.json"
 
 KILL_SWITCH_CANDIDATES = [
-    AI_ROOT / "KILL_SWITCH.ON",
-    AI_ROOT / "00_core" / "KILL_SWITCH.ON",
     REPO_ROOT / "KILL_SWITCH.ON",
     REPO_ROOT / "lanes" / "revenue" / "KILL_SWITCH.ON",
+    REPO_ROOT.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "KILL_SWITCH.ON",
+    REPO_ROOT.parent.parent / "00_core" / "KILL_SWITCH.ON",
+    pathlib.Path("KILL_SWITCH.ON"),
 ]
+
+
+def to_repo_rel(path: pathlib.Path) -> str:
+    """Serialize paths relative to REPO_ROOT when inside repo for zero-host-path portability."""
+    try:
+        return str(path.resolve().relative_to(REPO_ROOT.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def check_kill_switch() -> None:
@@ -69,11 +83,11 @@ def load_forge_event(event_arg: str | None) -> tuple[dict[str, Any], str]:
         if not p.exists():
             print(f"FAIL-FAST: --event file not found: {p}", file=sys.stderr)
             sys.exit(1)
-        return json.loads(p.read_text(encoding="utf-8")), f"cli:{p}"
+        return json.loads(p.read_text(encoding="utf-8")), f"cli:{to_repo_rel(p)}"
 
     for candidate in (DEFAULT_EVENT_PATH, ALT_EVENT_PATH):
         if candidate.exists():
-            return json.loads(candidate.read_text(encoding="utf-8")), f"file:{candidate}"
+            return json.loads(candidate.read_text(encoding="utf-8")), f"file:{to_repo_rel(candidate)}"
 
     return get_fallback_forge_event(), "fallback_demo"
 
@@ -449,7 +463,7 @@ def main() -> int:
     parser.add_argument(
         "--preview-media",
         type=str,
-        default=str(OUTPUT_DIR / "preview_3s_9x16.mp4"),
+        default=str(OUTPUT_DIR / "preview_3s_frame.png"),
         help="Path to rendered preview media artifact",
     )
     args = parser.parse_args()
@@ -474,6 +488,7 @@ def main() -> int:
     promo_md_path.write_text(promo_md + "\n", encoding="utf-8")
 
     now_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    preview_media_rel = to_repo_rel(pathlib.Path(args.preview_media))
     revenue_event = {
         "schema_version": "1.0.0",
         "event_id": f"revenue-bundle-ready-{payload['game_id'].replace('_', '-')}-001",
@@ -483,10 +498,10 @@ def main() -> int:
         "trace_id": forge_event.get("trace_id", "omega-forge-revenue-trace-001"),
         "payload": {
             "game_id": payload["game_id"],
-            "business_plan_path": str(business_plan_path),
-            "landing_page_path": str(landing_page_path),
-            "video_script_path": str(promo_json_path),
-            "preview_media_path": args.preview_media,
+            "business_plan_path": to_repo_rel(business_plan_path),
+            "landing_page_path": to_repo_rel(landing_page_path),
+            "video_script_path": to_repo_rel(promo_json_path),
+            "preview_media_path": preview_media_rel,
             "eu_ai_act_art50_disclosed": True,
             "mor_provider": args.mor_provider,
         },
@@ -494,7 +509,7 @@ def main() -> int:
     validate_event(revenue_event)
     REVENUE_EVENT_PATH.write_text(json.dumps(revenue_event, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(f"REVENUE_BUNDLE_OK source={source_mode} game_id={payload['game_id']} event={REVENUE_EVENT_PATH}")
+    print(f"REVENUE_BUNDLE_OK source={source_mode} game_id={payload['game_id']} event={to_repo_rel(REVENUE_EVENT_PATH)}")
     return 0
 
 
