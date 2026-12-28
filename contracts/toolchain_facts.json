@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at_utc": "2026-12-28T01:04:28Z",
+  "os": "Ubuntu 24.04 Linux x86_64",
+  "tools": {
+    "godot": {
+      "status": "AVAILABLE",
+      "path": "/home/antigravity/.local/bin/godot",
+      "version": "4.7.2.stable.official.ed1daf0bf",
+      "export_templates_dir": "/home/antigravity/.local/share/godot/export_templates/4.7.2.stable"
+    },
+    "java": {
+      "status": "AVAILABLE",
+      "path": "/usr/lib/jvm/java-17-openjdk-amd64/bin/java",
+      "javac_path": "/usr/lib/jvm/java-17-openjdk-amd64/bin/javac",
+      "keytool_path": "/usr/lib/jvm/java-17-openjdk-amd64/bin/keytool",
+      "java_home": "/usr/lib/jvm/java-17-openjdk-amd64",
+      "version": "openjdk 17.0.21.1"
+    },
+    "gradle": {
+      "status": "AVAILABLE",
+      "path": "/usr/share/gradle/bin/gradle",
+      "version": "8.8"
+    },
+    "android_sdk": {
+      "status": "AVAILABLE",
+      "android_home": "/opt/android-sdk",
+      "android_sdk_root": "/opt/android-sdk",
+      "adb_path": "/opt/android-sdk/platform-tools/adb",
+      "sdkmanager_path": "/opt/android-sdk/cmdline-tools/latest/bin/sdkmanager",
+      "debug_keystore": "/home/antigravity/.android/debug.keystore",
+      "platforms": [
+        "android-34",
+        "android-35",
+        "android-36"
+      ],
+      "build_tools": [
+        "33.0.2",
+        "34.0.0",
+        "35.0.0"
+      ]
+    },
+    "ffmpeg": {
+      "status": "MISSING",
+      "path": null,
+      "version": null,
+      "notes": "Not preinstalled on VM PATH. Use Pillow/Python procedural media fallback or install via sudo apt-get if required for video encoding."
+    },
+    "node": {
+      "status": "AVAILABLE",
+      "path": "/opt/nvm/current/bin/node",
+      "version": "v22.23.5",
+      "npm_path": "/opt/nvm/current/bin/npm",
+      "npm_version": "12.2.2",
+      "pnpm_path": "/opt/nvm/current/bin/pnpm",
+      "yarn_path": "/opt/nvm/current/bin/yarn"
+    },
+    "python3": {
+      "status": "AVAILABLE",
+      "path": "/opt/pyenv/shims/python3",
+      "version": "Python 3.12.16",
+      "verified_packages": {
+        "jsonschema": "4.26.0",
+        "pyyaml": "6.0.5",
+        "numpy": "2.5.5",
+        "Pillow": "13.0.0"
+      }
+    },
+    "git": {
+      "status": "AVAILABLE",
+      "path": "/usr/bin/git",
+      "version": "2.56.1"
+    },
+    "cli_utilities": {
+      "jq": "/usr/bin/jq",
+      "rg": "/usr/bin/rg",
+      "zip": "/usr/bin/zip",
+      "unzip": "/usr/bin/unzip",
+      "docker": "/usr/bin/docker"
+    }
+  }
+}

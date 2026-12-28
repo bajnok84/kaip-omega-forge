@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "verified_at_utc": "2026-12-28T01:04:09Z",
+  "verification_method": "git ls-remote --tags (annotated tags dereferenced via ^{} to commit SHA)",
+  "policy": "P0-5 Evidence-First: all GitHub Actions MUST be pinned to a verified 40-character commit SHA. Never fabricate SHAs.",
+  "actions": {
+    "actions/checkout": {
+      "repo": "actions/checkout",
+      "tag": "v7.0.1",
+      "major_tag": "v7",
+      "commit_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "peeled_from_annotated_tag": false,
+      "uses_pin": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+      "status": "VERIFIED"
+    },
+    "actions/setup-java": {
+      "repo": "actions/setup-java",
+      "tag": "v6.3.0",
+      "major_tag": "v6",
+      "commit_sha": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "peeled_from_annotated_tag": false,
+      "uses_pin": "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0",
+      "status": "VERIFIED"
+    },
+    "actions/setup-python": {
+      "repo": "actions/setup-python",
+      "tag": "v7.1.0",
+      "major_tag": "v7",
+      "commit_sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "peeled_from_annotated_tag": false,
+      "uses_pin": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
+      "status": "VERIFIED"
+    },
+    "actions/setup-node": {
+      "repo": "actions/setup-node",
+      "tag": "v7.2.0",
+      "major_tag": "v7",
+      "commit_sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "peeled_from_annotated_tag": false,
+      "uses_pin": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0",
+      "status": "VERIFIED"
+    },
+    "actions/cache": {
+      "repo": "actions/cache",
+      "tag": "v6.1.0",
+      "major_tag": "v6",
+      "commit_sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+      "peeled_from_annotated_tag": false,
+      "uses_pin": "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
+      "status": "VERIFIED"
+    },
+    "actions/upload-artifact": {
+      "repo": "actions/upload-artifact",
+      "tag": "v7.0.2",
+      "major_tag": "v7",
+      "commit_sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "peeled_from_annotated_tag": false,
+      "uses_pin": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
+      "status": "VERIFIED"
+    },
+    "softprops/action-gh-release": {
+      "repo": "softprops/action-gh-release",
+      "tag": "v3.1.1",
+      "major_tag": "v3",
+      "commit_sha": "4b16ca36ffa01f3b44351ceb81325d21f48602d5",
+      "annotated_tag_object_sha": "9f4e577e47828b3cac2364788467c2c2707c8762",
+      "peeled_from_annotated_tag": true,
+      "uses_pin": "softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1",
+      "status": "VERIFIED"
+    }
+  }
+}

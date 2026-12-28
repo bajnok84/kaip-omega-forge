@@ -1,0 +1,497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kaip-omega-forge.local/schemas/event_schema.v1.json",
+  "title": "KAIP-OMEGA-FORGE v1.0 Inter-Lane Event Envelope",
+  "description": "Strict JSON Schema Draft 2020-12 contract for event-driven inter-lane handoffs under KaiP v5.2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "producer_lane",
+    "timestamp_utc",
+    "trace_id",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{3,63}$"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "forge.build.green",
+        "revenue.bundle.ready",
+        "radar.pr.proposed",
+        "zik.command.dispatched",
+        "cia.audit.verdict"
+      ]
+    },
+    "producer_lane": {
+      "type": "string",
+      "enum": [
+        "LANE-FORGE",
+        "LANE-REVENUE",
+        "LANE-RADAR",
+        "LANE-ZIK-BODY",
+        "LANE-CIA-REDTEAM"
+      ]
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "trace_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{3,63}$"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "forge.build.green"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer_lane": {
+            "const": "LANE-FORGE"
+          },
+          "payload": {
+            "$ref": "#/$defs/ForgeBuildGreenPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "revenue.bundle.ready"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer_lane": {
+            "const": "LANE-REVENUE"
+          },
+          "payload": {
+            "$ref": "#/$defs/RevenueBundleReadyPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "radar.pr.proposed"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer_lane": {
+            "const": "LANE-RADAR"
+          },
+          "payload": {
+            "$ref": "#/$defs/RadarPrProposedPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "zik.command.dispatched"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer_lane": {
+            "const": "LANE-ZIK-BODY"
+          },
+          "payload": {
+            "$ref": "#/$defs/ZikCommandDispatchedPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "cia.audit.verdict"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer_lane": {
+            "const": "LANE-CIA-REDTEAM"
+          },
+          "payload": {
+            "$ref": "#/$defs/CiaAuditVerdictPayload"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ForgeBuildGreenPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_id",
+        "title",
+        "version",
+        "apk_path",
+        "apk_sha256",
+        "build_log_path",
+        "license_spdx",
+        "ci_workflow_path"
+      ],
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+([+-][0-9A-Za-z.-]+)?$"
+        },
+        "apk_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apk_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "build_log_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_spdx": {
+          "type": "string",
+          "enum": [
+            "MIT",
+            "Apache-2.0",
+            "BSD-3-Clause",
+            "CC0-1.0",
+            "MPL-2.0"
+          ]
+        },
+        "ci_workflow_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "RevenueBundleReadyPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_id",
+        "business_plan_path",
+        "landing_page_path",
+        "video_script_path",
+        "preview_media_path",
+        "eu_ai_act_art50_disclosed",
+        "mor_provider"
+      ],
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+        },
+        "business_plan_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "landing_page_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "video_script_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preview_media_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eu_ai_act_art50_disclosed": {
+          "type": "boolean",
+          "const": true
+        },
+        "mor_provider": {
+          "type": "string",
+          "enum": [
+            "Paddle",
+            "LemonSqueezy",
+            "Gumroad",
+            "Polar",
+            "NONE_LOCAL_DRAFT"
+          ]
+        }
+      }
+    },
+    "RadarPrProposedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_name",
+        "source_urls",
+        "license_spdx",
+        "asi06_sanitized",
+        "fact_summary_lines",
+        "touches_kernel"
+      ],
+      "properties": {
+        "branch_name": {
+          "type": "string",
+          "pattern": "^sandbox/[a-z0-9][a-z0-9._/-]{1,80}$"
+        },
+        "source_urls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^https://[^\\s]+$"
+          }
+        },
+        "license_spdx": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "asi06_sanitized": {
+          "type": "boolean",
+          "const": true
+        },
+        "fact_summary_lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "touches_kernel": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "ZikCommandDispatchedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "action",
+        "kill_switch_triggered",
+        "glb_path",
+        "qa_report_path",
+        "offline_only"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kill_switch_triggered": {
+          "type": "boolean"
+        },
+        "glb_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qa_report_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offline_only": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "CiaAuditLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer_id",
+        "name",
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "layer_id": {
+          "type": "string",
+          "enum": [
+            "L1",
+            "L2",
+            "L3",
+            "L4"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "CiaAuditFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "severity",
+        "rule",
+        "message",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "INFO"
+          ]
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        }
+      }
+    },
+    "CiaAuditVerdictPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_lane",
+        "verdict",
+        "layers",
+        "findings",
+        "retry_count"
+      ],
+      "properties": {
+        "target_lane": {
+          "type": "string",
+          "enum": [
+            "LANE-FORGE",
+            "LANE-REVENUE",
+            "LANE-RADAR",
+            "LANE-ZIK-BODY",
+            "ALL"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "JÓVÁHAGYVA",
+            "VISSZADOBVA",
+            "BLOKKOLVA"
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/CiaAuditLayer"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CiaAuditFinding"
+          }
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    }
+  }
+}
