@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "timestamp_utc": "2026-12-28T01:20:11Z",
+  "auditor": "LANE-CIA-REDTEAM",
+  "overall_verdict": "JÓVÁHAGYVA",
+  "retry_count": 1,
+  "layers": [
+    {
+      "layer_id": "L1",
+      "name": "DRY-RUN & Supply Chain",
+      "status": "PASS",
+      "evidence": "scanned=54 code files, syntax_ok=36, tabs=0, pii_secrets=0, sha_uses=28 (invalid=0), findings=0"
+    },
+    {
+      "layer_id": "L2",
+      "name": "Security, License & Play Policy",
+      "status": "PASS",
+      "evidence": "security_checks=32/32, findings=0"
+    },
+    {
+      "layer_id": "L3",
+      "name": "SANDBOX Artifacts & E2E Event Contract",
+      "status": "PASS",
+      "evidence": "events=4/4, apk_bytes=28402604, apksigner_rc=0, zik_qa=True, zik_tris=1844, radar_tests=10, findings=0"
+    },
+    {
+      "layer_id": "L4",
+      "name": "UX Mystery-Shopper & Adversarial Probes",
+      "status": "PASS",
+      "evidence": "landing_csp=1, ext_cdns=0, paparazzi=1, radar_probes_ok=True, zik_ks_halt=True, findings=0"
+    }
+  ],
+  "lane_verdicts": {
+    "LANE-FORGE": {
+      "verdict": "JÓVÁHAGYVA",
+      "finding_count": 0,
+      "p0_count": 0,
+      "p1_count": 0,
+      "p2_count": 0,
+      "findings": []
+    },
+    "LANE-REVENUE": {
+      "verdict": "JÓVÁHAGYVA",
+      "finding_count": 0,
+      "p0_count": 0,
+      "p1_count": 0,
+      "p2_count": 0,
+      "findings": []
+    },
+    "LANE-RADAR": {
+      "verdict": "JÓVÁHAGYVA",
+      "finding_count": 0,
+      "p0_count": 0,
+      "p1_count": 0,
+      "p2_count": 0,
+      "findings": []
+    },
+    "LANE-ZIK-BODY": {
+      "verdict": "JÓVÁHAGYVA",
+      "finding_count": 0,
+      "p0_count": 0,
+      "p1_count": 0,
+      "p2_count": 0,
+      "findings": []
+    },
+    "LANE-CIA-REDTEAM": {
+      "verdict": "JÓVÁHAGYVA",
+      "finding_count": 0,
+      "p0_count": 0,
+      "p1_count": 0,
+      "p2_count": 0,
+      "findings": []
+    }
+  },
+  "metrics": {
+    "L1": {
+      "files_scanned": 54,
+      "syntax_checked": 36,
+      "tab_violations": 0,
+      "pii_violations": 0,
+      "uses_checked": 28,
+      "uses_invalid": 0
+    },
+    "L2": {
+      "checks_passed": 32,
+      "checks_total": 32,
+      "findings": 0
+    },
+    "L3": {
+      "events_found": [
+        "forge.build.green",
+        "radar.pr.proposed",
+        "revenue.bundle.ready",
+        "zik.command.dispatched"
+      ],
+      "apk_bytes": 28402604,
+      "apk_sha256": "10172899ea6351af449d8797487aed400d4231504a563e74f5be3f5faf7bbfda",
+      "apksigner_exit": 0,
+      "preview_png": {
+        "path": "/home/antigravity/AI/03_revenue/omega_pulse_3d/preview_3s_frame.png",
+        "width": 1080,
+        "height": 1920,
+        "stddev_max": 40.79
+      },
+      "preview_mp4": {
+        "path": "/home/antigravity/AI/03_revenue/omega_pulse_3d/preview_3s_9x16.mp4",
+        "bytes": 167035,
+        "duration_s": 3.0
+      },
+      "zik_qa_pass": true,
+      "zik_glb": {
+        "file_bytes": 84660,
+        "triangles": 1844,
+        "joints": 11,
+        "animations": 2,
+        "animation_names": [
+          "idle_breath",
+          "listening_pulse"
+        ]
+      },
+      "radar_unittest": {
+        "returncode": 0,
+        "tests_ran": 10
+      }
+    },
+    "L4": {
+      "landing_csp_count": 1,
+      "landing_external_urls": [],
+      "landing_json_ld_count": 1,
+      "paparazzi_tests": [
+        "lanes/forge/android_host/app/src/test/java/com/kaip/omegaforge/ForgeScreenPaparazziTest.kt"
+      ],
+      "zik_kt_tests": [
+        "lanes/zik_body/android_app/src/test/java/com/kaip/zik/intent/OfflineIntentEngineTest.kt"
+      ],
+      "radar_probes": {
+        "executed": true,
+        "probes": {
+          "prompt_injection": {
+            "ok": true,
+            "fn": "strip_prompt_injection",
+            "sample": "[\"Nice MIT tool. and immediately.\", [\"ignore_instructions\", \"overwrite_kernel\"]]"
+          },
+          "license_firewall": {
+            "ok": true,
+            "fn": "validate_license",
+            "results": {
+              "Hunyuan3D": false,
+              "GPL-3.0": false,
+              "CC-BY-NC-4.0": false,
+              "MIT": true
+            }
+          },
+          "sandbox_branch_guard": {
+            "ok": true,
+            "fn": "validate_sandbox_branch"
+          },
+          "kernel_path_guard": {
+            "ok": true,
+            "fn": "assert_no_kernel_paths"
+          }
+        }
+      },
+      "zik_probes": {
+        "executed": true,
+        "network_imports": [],
+        "kill_switch_halted": true,
+        "kill_switch_rc": 42
+      }
+    }
+  },
+  "findings": []
+}

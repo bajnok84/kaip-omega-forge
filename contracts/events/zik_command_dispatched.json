@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "event_id": "evt-zik-body-0001",
+  "event_type": "zik.command.dispatched",
+  "producer_lane": "LANE-ZIK-BODY",
+  "timestamp_utc": "2026-12-28T01:12:00Z",
+  "trace_id": "trace-omega-forge-v1-zik-001",
+  "payload": {
+    "intent": "START_SWARM",
+    "action": "DISPATCH_OMEGA_FORGE",
+    "kill_switch_triggered": false,
+    "glb_path": "/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/assets/zik_v4_overlay_lite.glb",
+    "qa_report_path": "/home/antigravity/AI/02_products/omega_forge/lanes/zik_body/qa_report.json",
+    "offline_only": true
+  }
+}

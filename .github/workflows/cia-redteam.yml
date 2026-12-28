@@ -1,0 +1,78 @@
+name: CIA Red-Team 4-Layer Audit Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "feat/**"
+      - "sandbox/**"
+  workflow_dispatch:
+    inputs:
+      retry_count:
+        description: "Audit retry count (0-2)"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cia-redteam-audit:
+    name: Independent 4-Layer Red-Team & Mystery-Shopper Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: P0-3 KILL_SWITCH.ON Emergency Halt Guard
+        shell: bash
+        run: |
+          if [ -f "KILL_SWITCH.ON" ] || [ "${KILL_SWITCH:-}" = "ON" ]; then
+            echo "::error::KILL_SWITCH.ON active - halting CIA Red-Team Audit immediately."
+            exit 2
+          fi
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Install Audit Dependencies
+        shell: bash
+        run: |
+          python3 -m pip install --no-cache-dir jsonschema pyyaml pillow
+
+      - name: Run CIA Auditor Negative Self-Test
+        shell: bash
+        run: |
+          python3 -B lanes/cia_redteam/auditor/cia_audit.py --self-test
+
+      - name: Execute 4-Layer CIA Red-Team Audit (Blocks Merge on VISSZADOBVA/BLOKKOLVA)
+        shell: bash
+        env:
+          RETRY_COUNT: ${{ inputs.retry_count || '0' }}
+        run: |
+          python3 -B lanes/cia_redteam/auditor/cia_audit.py \
+            --repo-root "${GITHUB_WORKSPACE}" \
+            --ai-root "${GITHUB_WORKSPACE}" \
+            --retry-count "${RETRY_COUNT}"
+
+      - name: Upload CIA Audit Report & Verdict Event
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cia-redteam-audit-bundle
+          path: |
+            lanes/cia_redteam/cia_audit_report.json
+            contracts/events/cia_audit_verdict.json
+          if-no-files-found: warn
+          retention-days: 14
