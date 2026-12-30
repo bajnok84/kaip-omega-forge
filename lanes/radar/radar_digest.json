@@ -1,20 +1,35 @@
 {
-  "mode": "DRY_RUN",
+  "mode": "github_rest_api",
   "status": "OK",
-  "branch_name": "sandbox/radar-daily-oss",
-  "accepted_count": 1,
+  "branch_name": "sandbox/radar-2",
+  "accepted_count": 3,
   "rejected_count": 0,
   "rejected": [],
   "event_path": "contracts/events/radar_pr_proposed.json",
   "records": [
     {
-      "source_url": "https://github.com/microsoft/TRELLIS",
+      "source_url": "https://github.com/calico-games/react-native-godot",
       "license_spdx": "MIT",
       "asi06_sanitized": true,
       "fact_summary_lines": [
-        "TRELLIS 2 provides MIT-licensed structured 3D asset generation with native glTF export.",
-        "Supports offline procedural mesh workflows compatible with Godot 4.7.2 mobile renderers.",
-        "Zero runtime API fees and commercial-safe MIT licensing verified."
+        "Bring Godot to React Native 🔮.",
+        "Create immersive 3D experiences or interactive games directly within React Native."
+      ]
+    },
+    {
+      "source_url": "https://github.com/msveshnikov/claude-game-pipeline",
+      "license_spdx": "MIT",
+      "asi06_sanitized": true,
+      "fact_summary_lines": [
+        "Claude Code plugin: make 3D games from ChatGPT concept art -> Blender (Python) -> Godot 4 -> shipped Windows/Web/Android builds"
+      ]
+    },
+    {
+      "source_url": "https://github.com/FlameskyDexive/XEngine",
+      "license_spdx": "MIT",
+      "asi06_sanitized": true,
+      "fact_summary_lines": [
+        "An Open Source C# 3D AI Game Engine, base on dotnet11, support PC/HarmonyOS/Android/IOS/WebGL/微信抖音小游戏。开源纯C#类Unity的3D游戏引擎"
       ]
     }
   ]
