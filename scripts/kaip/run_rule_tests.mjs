@@ -21,6 +21,7 @@ import {
   ELLENOR_MODELL,
   KOVACS_MODELL,
   prepareBlindReviewerInput,
+  scoreRubric,
 } from "./forge_pipeline.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -264,6 +265,142 @@ async function runSingleRuleTest(row) {
       return { statusz: STATUSZOK.HIBA, reszlet: "KILL_SWITCH vagy Alkotmany-tiltas hibas" };
     }
     return { statusz: STATUSZOK.SIKERES, reszlet: "KILL_SWITCH 200/500/ON BLOKKOLVA, 404 SIKERES, Alkotmany tiltva" };
+  }
+
+  if (type === "deprecated_sdk_cli_block") {
+    const blockedSamples = [
+      ["google-gemini", "/", "generative-ai-js"].join(""),
+      ["@google", "/", "generative-ai"].join(""),
+      ["google-gemini", "/", "gemma-cookbook"].join(""),
+      ["google-gemini", "/", "gemini-cli"].join(""),
+      ["np", "x ", "gemini-cli"].join(""),
+    ];
+    for (const sample of blockedSamples) {
+      if (evaluatePolicyGate(sample).statusz !== STATUSZOK.BLOKKOLVA) {
+        return { statusz: STATUSZOK.HIBA, reszlet: `RT-19 tiltott SDK/CLI minta nem lett BLOKKOLVA: ${sample}` };
+      }
+    }
+
+    const allowedSamples = [
+      "@google/genai",
+      "google-gemma/cookbook",
+      "google-gemini/starter-applets",
+      "google-gemini/cookbook",
+    ];
+    for (const sample of allowedSamples) {
+      if (evaluatePolicyGate(sample).statusz !== STATUSZOK.SIKERES) {
+        return { statusz: STATUSZOK.HIBA, reszlet: `RT-19 engedelyezett stack tevesen blokkolva: ${sample}` };
+      }
+    }
+
+    const agentsPath = path.join(REPO_ROOT, "AGENTS.md");
+    if (!fs.existsSync(agentsPath)) {
+      return { statusz: STATUSZOK.HIBA, reszlet: "AGENTS.md hianyzik" };
+    }
+    const agentsTxt = fs.readFileSync(agentsPath, "utf8");
+    const requiredTokens = ["KaiP v5.4.1", "RT-19", "@google/genai", "google-gemma/cookbook"];
+    for (const tok of requiredTokens) {
+      if (!agentsTxt.includes(tok)) {
+        return { statusz: STATUSZOK.HIBA, reszlet: `AGENTS.md hianyzo RT-19 hivatkozas: ${tok}` };
+      }
+    }
+
+    const runtimeFiles = [
+      ...getKaipWorkflows().map((w) => w.fullPath),
+      ...walkFiles(path.join(REPO_ROOT, "scripts", "kaip"), (p) => {
+        if (!p.endsWith(".mjs")) return false;
+        const base = path.basename(p);
+        return (
+          base !== "dlp_and_policy_gate.mjs" &&
+          base !== "run_rule_tests.mjs" &&
+          !p.includes(`${path.sep}__tests__${path.sep}`)
+        );
+      }),
+    ];
+    const forbiddenRuntimeRe =
+      /(?:google-gemini\/generative-ai-js|@google\/generative-ai\b|google-gemini\/gemma-cookbook\b|google-gemini\/gemini-cli|@google\/gemini-cli)/i;
+    for (const fp of runtimeFiles) {
+      if (forbiddenRuntimeRe.test(fs.readFileSync(fp, "utf8"))) {
+        return {
+          statusz: STATUSZOK.HIBA,
+          reszlet: `RT-19 tiltott SDK/CLI hivatkozas aktiv fajlban: ${path.relative(REPO_ROOT, fp)}`,
+        };
+      }
+    }
+    return {
+      statusz: STATUSZOK.SIKERES,
+      reszlet: `5/5 elavult SDK/CLI BLOKKOLVA, 4/4 elo stack OK, ${runtimeFiles.length} aktiv fajl tiszta`,
+    };
+  }
+
+  if (type === "preflight_edge_case_3_criteria") {
+    const agentsPath = path.join(REPO_ROOT, "AGENTS.md");
+    if (!fs.existsSync(agentsPath)) {
+      return { statusz: STATUSZOK.HIBA, reszlet: "AGENTS.md hianyzik" };
+    }
+    const agentsTxt = fs.readFileSync(agentsPath, "utf8");
+    if (agentsTxt.includes("\t")) {
+      return { statusz: STATUSZOK.HIBA, reszlet: "AGENTS.md TAB karaktert tartalmaz" };
+    }
+    const botNoreply = ["kaip-omega-forge", "@", "users.noreply.github.com"].join("");
+    const agentsDlpTxt = agentsTxt.replaceAll(botNoreply, "KAIP_BOT_NOREPLY");
+    const agentsDlp = scanDlp0Pii(agentsDlpTxt);
+    if (agentsDlp.statusz !== STATUSZOK.SIKERES) {
+      return {
+        statusz: STATUSZOK.HIBA,
+        reszlet: `AGENTS.md 0-PII DLP talalat: ${agentsDlp.talalatok.map((t) => t.szabaly).join(",")}`,
+      };
+    }
+
+    const requiredMarkers = ["KaiP v5.4.1", "RT-20", "edge-case", "3 mérhető tesztkritérium", "EXCEL:"];
+    for (const marker of requiredMarkers) {
+      if (!agentsTxt.includes(marker)) {
+        return { statusz: STATUSZOK.HIBA, reszlet: `AGENTS.md hianyzo RT-20 szabaly: ${marker}` };
+      }
+    }
+
+    const emptyDlp = scanDlp0Pii("");
+    const nullPolicy = evaluatePolicyGate(null);
+    const emptyAsi06 = sanitizeAsi06Detailed(undefined);
+    const emptyPathCheck = checkConstitutionPaths([""]);
+    const validModes = {
+      biztonsagi: "0-PII es allowlist",
+      kvota_uzemi: "429 Circuit Breaker",
+      csendes_logikai: "SHA-256 egyezes",
+    };
+    const rubric84 = scoreRubric({
+      g0_atment: true,
+      kivaltott_elem: "regi-szabaly",
+      bukasi_modok: validModes,
+      pontok: { szorzo: 25, bizonyitott_kod: 21, nulla_ft_mobil: 18, ujdonsag: 11, karcsusitas: 9 },
+    });
+    const rubric85 = scoreRubric({
+      g0_atment: true,
+      kivaltott_elem: "regi-szabaly",
+      bukasi_modok: validModes,
+      pontok: { szorzo: 25, bizonyitott_kod: 22, nulla_ft_mobil: 18, ujdonsag: 11, karcsusitas: 9 },
+    });
+    const rubricOutOfRange = scoreRubric({
+      g0_atment: true,
+      kivaltott_elem: "regi-szabaly",
+      bukasi_modok: validModes,
+      pontok: { szorzo: 31, bizonyitott_kod: 20, nulla_ft_mobil: 20, ujdonsag: 10, karcsusitas: 10 },
+    });
+    if (
+      emptyDlp.statusz !== STATUSZOK.SIKERES ||
+      nullPolicy.statusz !== STATUSZOK.SIKERES ||
+      emptyAsi06.szoveg !== "" ||
+      emptyPathCheck.statusz !== STATUSZOK.BLOKKOLVA ||
+      rubric84.statusz !== STATUSZOK.ELUTASITVA ||
+      rubric85.statusz !== STATUSZOK.SIKERES ||
+      rubricOutOfRange.statusz !== STATUSZOK.ELUTASITVA
+    ) {
+      return { statusz: STATUSZOK.HIBA, reszlet: "RT-20 szelsoseges bemenet / hatarertek ellenorzes sikertelen" };
+    }
+    return {
+      statusz: STATUSZOK.SIKERES,
+      reszlet: "AGENTS.md v5.4.1 RT-20 szabaly + ures/null/hatarertek (84 vs 85, >max) ellenorzes OK",
+    };
   }
 
   if (type === "notary_entry_check") {

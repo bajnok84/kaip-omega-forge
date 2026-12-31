@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   CIRCUIT_BREAKER_MS,
+  SOR_ELETCKLUS,
   STATUSZOK,
   checkConstitutionPaths,
   createFreeLlmClient,
@@ -498,3 +499,57 @@ test("8. KILL_SWITCH Fail-Closed, Alkotmany-utvonal-tiltas, Notary 3-utasitas es
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("9. KaiP v5.4.1: RT-19 elavult SDK/CLI tiltas, RT-20 edge-case hatarertekek es RT-V54-01 ekezetes enumok", () => {
+  assert.deepEqual(Object.values(SOR_ELETCKLUS), [
+    "VÁRAKOZIK_INDÍT",
+    "ELFOGADVA",
+    "ELUTASÍTVA",
+    "LEJÁRT",
+  ]);
+
+  const blockedSdkCli = [
+    ["google-gemini", "/", "generative-ai-js"].join(""),
+    ["@google", "/", "generative-ai"].join(""),
+    ["google-gemini", "/", "gemma-cookbook"].join(""),
+    ["google-gemini", "/", "gemini-cli"].join(""),
+    ["npm ", "install -g gemini-cli"].join(""),
+  ];
+  for (const sample of blockedSdkCli) {
+    const res = evaluatePolicyGate(sample);
+    assert.equal(res.statusz, STATUSZOK.BLOKKOLVA, `RT-19 nem blokkolta: ${sample}`);
+  }
+
+  for (const allowed of [
+    "@google/genai",
+    "google-gemma/cookbook",
+    "google-gemini/starter-applets",
+    "google-gemini/cookbook",
+  ]) {
+    const res = evaluatePolicyGate(allowed);
+    assert.equal(res.statusz, STATUSZOK.SIKERES, `RT-19 tevesen blokkolta: ${allowed}`);
+  }
+
+  const boundary84 = scoreRubric(
+    makeValidRubricInput({
+      pontok: { szorzo: 25, bizonyitott_kod: 21, nulla_ft_mobil: 18, ujdonsag: 11, karcsusitas: 9 },
+    })
+  );
+  const boundary85 = scoreRubric(
+    makeValidRubricInput({
+      pontok: { szorzo: 25, bizonyitott_kod: 22, nulla_ft_mobil: 18, ujdonsag: 11, karcsusitas: 9 },
+    })
+  );
+  assert.equal(boundary84.statusz, STATUSZOK.ELUTASITVA);
+  assert.equal(boundary85.statusz, STATUSZOK.SIKERES);
+  assert.equal(scoreRubric(null).statusz, STATUSZOK.ELUTASITVA);
+  assert.equal(checkConstitutionPaths([""]).statusz, STATUSZOK.BLOKKOLVA);
+
+  const agentsTxt = fs.readFileSync(path.join(REPO_ROOT, "AGENTS.md"), "utf8");
+  assert.equal(agentsTxt.includes("\t"), false);
+  assert.ok(agentsTxt.includes("KaiP v5.4.1"));
+  assert.ok(agentsTxt.includes("RT-19"));
+  assert.ok(agentsTxt.includes("RT-20"));
+  assert.ok(agentsTxt.includes("KAIP_KILL_SWITCH"));
+});
+
