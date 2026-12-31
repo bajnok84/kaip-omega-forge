@@ -1,0 +1,71 @@
+# KAIP_HAVI_PERC_KERET: 10
+name: kaip-forge-notary
+
+on:
+  workflow_dispatch:
+    inputs:
+      forge_id:
+        description: "Jovahagyando vagy elutasitando Forge ID"
+        required: true
+        type: string
+      payload_sha256:
+        description: "Pontos 64 karakteres payload SHA-256 lenyomat"
+        required: true
+        type: string
+      dontes:
+        description: "Emberi INDIT dontes"
+        required: true
+        type: choice
+        options:
+          - ELFOGADVA
+          - ELUTASÍTVA
+
+concurrency:
+  group: kaip-forge-notary
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  kaip-forge-notary:
+    name: kaip-forge-notary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Fail-Closed KILL_SWITCH.ON or (ref=main, hard exit 1)
+        id: ks
+        env:
+          KAIP_KILL_SWITCH: ${{ vars.KAIP_KILL_SWITCH }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/kaip/kill_switch_guard.mjs --hard-exit
+
+      - name: Notary ellenorzes es PR nyitas (0 direkt main push)
+        if: steps.ks.outputs.blocked != 'true'
+        env:
+          FORGE_ID: ${{ inputs.forge_id }}
+          PAYLOAD_SHA256: ${{ inputs.payload_sha256 }}
+          DONTES: ${{ inputs.dontes }}
+          KAIP_NOTARY_TOKEN: ${{ secrets.KAIP_NOTARY_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/kaip/forge_notary.mjs
+
+  rule-tests-check:
+    needs:
+      - kaip-forge-notary
+    uses: ./.github/workflows/kaip-rule-tests.yml
+    secrets: inherit

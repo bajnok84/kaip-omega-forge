@@ -1,0 +1,9 @@
+teszt_id	szabaly	kategoria	ellenorzes_tipus	celpont	elvart_statusz	leiras
+RT-V54-01	P1-HYGIENE	workflow	yaml_sha_no_tab	.github/workflows/kaip-*.yml	SIKERES	0 TAB, ervenyes YAML/JSON es 40 karakteres commit-SHA minden kaip-*.yml munkafolyamatban
+RT-V54-02	P0-3	budget	workflow_budget_and_names	.github/workflows/kaip-*.yml	SIKERES	Havi perckeret 120+170+10+50+100=450 perc/ho, timeout-minutes (3,5,3,3,2), kaip-rule-tests job nev es egyetlen sync/mesh trigger
+RT-V54-03	P0-1	security	dlp_0pii_scan	scripts/kaip+kaip	BLOKKOLVA	0-PII DLP: statikus tisztasag a v5.4 fajlokon es szintetikus e-mail, magyar telefon, VIN, token blokkolasa
+RT-V54-04	P0-1	security	policy_gate	scripts/kaip/dlp_and_policy_gate.mjs	BLOKKOLVA	Determinisztikus Policy-kapu blokkolja az eval(, new Function, curl|sh, wget|sh, private_sync es PropertiesService mintakat
+RT-V54-05	P0-4	asi06	unicode_strip	scripts/kaip/dlp_and_policy_gate.mjs	SIKERES	OWASP ASI06 U+E0000-U+E007F lathatatlan Unicode karakterek teljes eltavolitasa es UNTRUSTED_DATA burkolas
+RT-V54-06	P0-3	asi04	license_gate	scripts/kaip/asi04_license_gate.mjs	ELUTASITVA	OWASP ASI04 Fail-Closed: hianyzo lockfile, AGPL-3.0 es Hunyuan3D elutasitva; MIT, Apache-2.0 es BSD-3-Clause elfogadva
+RT-V54-07	P0-5	reviewer	blind_reviewer_strip	scripts/kaip/forge_pipeline.mjs	SIKERES	Vak ELLENOR fizikailag torli a pontszam_kovacs mezot es eltero :free modellt hasznal
+RT-V54-08	P0-3	kill_switch	kill_switch_and_constitution	scripts/kaip/kill_switch_guard.mjs	BLOKKOLVA	Kettos Fail-Closed KILL_SWITCH (HTTP 200/500/ON blokkolva, csak 404+OFF engedelyezve) es Alkotmany-utvonal-tiltas

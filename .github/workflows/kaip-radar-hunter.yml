@@ -1,0 +1,61 @@
+# KAIP_HAVI_PERC_KERET: 120
+name: kaip-radar-hunter
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: kaip-radar-hunter
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  kaip-radar-hunter:
+    name: kaip-radar-hunter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Fail-Closed KILL_SWITCH.ON es HUNTER_PAUSED.ON or (ref=main)
+        id: ks
+        env:
+          KAIP_KILL_SWITCH: ${{ vars.KAIP_KILL_SWITCH }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/kaip/kill_switch_guard.mjs --check-paused
+
+      - name: 0-tokenes radar gyujtes (ASI06 + ASI04 kapu)
+        id: radar
+        if: steps.ks.outputs.blocked != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/kaip/radar_hunter.mjs
+
+      - name: Nyers jeloltek mentese kaip/radar_raw/ mappaba
+        if: steps.ks.outputs.blocked != 'true' && steps.radar.outputs.has_candidates == 'true'
+        run: |
+          git config user.name "StudioHQ / KaiP Bot"
+          BOT_USER="kaip-omega-forge"
+          BOT_HOST="users.noreply.github.com"
+          git config user.email "${BOT_USER}@${BOT_HOST}"
+          git add kaip/radar_raw/
+          if git diff --cached --quiet; then
+            echo "NINCS TALÁLAT: nincs valos diff."
+            exit 0
+          fi
+          git commit -m "chore(kaip-radar): add verified radar_raw candidates"
+          git push origin main
