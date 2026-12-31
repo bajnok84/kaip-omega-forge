@@ -1,6 +1,6 @@
 # SYNC_DIGEST (KaiP v5.4)
-FIÓK_ALIAS: FIOK_A | ÁLLAPOT: FUT | REV: 13 | BUNDLE_SHA256: 195d5e225dadebb8 | KÖVETKEZŐ: Folytasd (BOOTCHECK)
-Frissítve: 2026-12-31T05:22:23+01:00 | Motor: 5.4.1
+FIÓK_ALIAS: FIOK_A | ÁLLAPOT: FUT | REV: 14 | BUNDLE_SHA256: 195d5e225dadebb8 | KÖVETKEZŐ: Folytasd (BOOTCHECK)
+Frissítve: 2026-12-31T10:43:20+01:00 | Motor: 5.4.1
 
 ## learnings.md (elsőbbségi szabályok és hibalista)
 # KaiP v5.2.1 Tanulságok és Szabályok (learnings.md)
