@@ -101,6 +101,10 @@ SHA40_USES_RE = re.compile(
     r"^\s*-?\s*uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@([A-Za-z0-9_.-]+)(?:\s*#.*)?$"
 )
 SHA40_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
+RAW_USES_TARGET_RE = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)(?:\s*#.*)?$")
+LOCAL_REUSABLE_WORKFLOW_RE = re.compile(
+    r"^\./\.github/workflows/[A-Za-z0-9._-]+\.ya?ml$"
+)
 SANDBOX_BRANCH_RE = re.compile(r"^sandbox/[a-z0-9][a-z0-9._/-]{1,80}$")
 
 # P0-1 0-PII and Hardcoded Secret Patterns (constructed cleanly without literal secrets)
@@ -249,11 +253,38 @@ def iter_files(roots: list[pathlib.Path], extensions: set[str] | None = None) ->
     return found
 
 
+def _resolve_main_head_sha(repo_root: pathlib.Path) -> tuple[str, str]:
+    if not (repo_root / ".git").exists():
+        return "", ""
+    for main_ref in ("main", "origin/main"):
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "--verify", main_ref],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return main_ref, proc.stdout.strip()
+    return "", ""
+
+
 class AuditContext:
-    def __init__(self, repo_root: pathlib.Path, ai_root: pathlib.Path, retry_count: int = 0) -> None:
+    def __init__(
+        self,
+        repo_root: pathlib.Path,
+        ai_root: pathlib.Path,
+        retry_count: int = 0,
+        expected_main_sha: str | None = None,
+    ) -> None:
         self.repo_root = repo_root
         self.ai_root = ai_root
         self.retry_count = retry_count
+        main_ref, main_sha = _resolve_main_head_sha(repo_root)
+        self.initial_main_ref = main_ref
+        self.initial_main_sha = (
+            expected_main_sha if expected_main_sha is not None else main_sha
+        )
         self.findings: list[dict[str, Any]] = []
         self.layer_metrics: dict[str, dict[str, Any]] = {
             "L1": {},
@@ -471,6 +502,35 @@ def run_layer_1(ctx: AuditContext) -> dict[str, Any]:
                     continue
                 if re.match(r"^-?\s*uses:\s*", stripped):
                     uses_checked += 1
+                    raw_match = RAW_USES_TARGET_RE.match(ln)
+                    raw_target = raw_match.group(1).strip("'\"") if raw_match else ""
+                    if raw_target and (
+                        raw_target.startswith("./")
+                        or raw_target.startswith("../")
+                        or "@" not in raw_target
+                    ):
+                        wf_dir_resolved = (ctx.repo_root / ".github" / "workflows").resolve()
+                        local_ok = False
+                        if (
+                            LOCAL_REUSABLE_WORKFLOW_RE.match(raw_target)
+                            and ".." not in raw_target
+                        ):
+                            target_resolved = (ctx.repo_root / raw_target[2:]).resolve()
+                            local_ok = (
+                                target_resolved.is_file()
+                                and target_resolved.is_relative_to(wf_dir_resolved)
+                            )
+                        if not local_ok:
+                            uses_invalid += 1
+                            ctx.add_finding(
+                                "L1",
+                                "P0",
+                                "L1-SHA-PIN",
+                                f"Invalid or missing local reusable workflow uses directive: {stripped}",
+                                rel,
+                                line=idx,
+                            )
+                        continue
                     m = SHA40_USES_RE.match(ln)
                     if not m:
                         uses_invalid += 1
@@ -537,24 +597,47 @@ def run_layer_1(ctx: AuditContext) -> dict[str, Any]:
         cur_branch = branch_proc.stdout.strip()
         if cur_branch == "main":
             ctx.add_finding("L1", "P0", "P1-3-MAIN-FROZEN", "Active branch must not be main", ".git/HEAD")
-        for main_ref in ("main", "origin/main"):
-            cnt_proc = subprocess.run(
-                ["git", "-C", str(ctx.repo_root), "rev-list", "--count", main_ref],
+        cur_main_ref, cur_main_sha = _resolve_main_head_sha(ctx.repo_root)
+        if ctx.initial_main_sha and cur_main_sha != ctx.initial_main_sha:
+            ctx.add_finding(
+                "L1",
+                "P0",
+                "P1-3-MAIN-MUTATED",
+                f"{cur_main_ref or ctx.initial_main_ref} HEAD mutated during audit ({ctx.initial_main_sha[:12]} -> {cur_main_sha[:12]})",
+                ".git/refs/heads/main",
+            )
+        local_main = subprocess.run(
+            ["git", "-C", str(ctx.repo_root), "rev-parse", "--verify", "main"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        origin_main = subprocess.run(
+            ["git", "-C", str(ctx.repo_root), "rev-parse", "--verify", "origin/main"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if local_main.returncode == 0 and origin_main.returncode == 0:
+            ahead_proc = subprocess.run(
+                ["git", "-C", str(ctx.repo_root), "rev-list", "--count", "origin/main..main"],
                 capture_output=True,
                 text=True,
                 timeout=5,
                 check=False,
             )
-            if cnt_proc.returncode == 0:
-                if cnt_proc.stdout.strip() != "1":
+            if ahead_proc.returncode == 0:
+                ahead_str = ahead_proc.stdout.strip()
+                if ahead_str.isdigit() and int(ahead_str) > 0:
                     ctx.add_finding(
                         "L1",
                         "P0",
                         "P1-3-MAIN-MUTATED",
-                        f"{main_ref} branch commit count expected 1, got {cnt_proc.stdout.strip()}",
+                        f"Local main has {ahead_str} unpushed commit(s) ahead of origin/main",
                         ".git/refs/heads/main",
                     )
-                break
 
     l1_findings = [f for f in ctx.findings if f["layer"] == "L1"]
     status = "PASS" if not l1_findings else ("BLOCKED" if any(f["severity"] == "P0" for f in l1_findings) else "FAIL")
@@ -1745,9 +1828,25 @@ def run_self_test() -> int:
         (repo / "lanes" / "forge" / "demo_game" / "leak.py").write_text(
             f'CONTACT = "{bad_email}"\nTOKEN = "{bad_tok}"\n', encoding="utf-8"
         )
-        # 3. Inject unpinned workflow SHA + missing KILL_SWITCH
+        # 3. Inject unpinned workflow SHA + missing KILL_SWITCH + valid/invalid local reusable workflows
         (repo / ".github" / "workflows" / "forge-ci.yml").write_text(
             "name: Bad\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n",
+            encoding="utf-8",
+        )
+        (repo / ".github" / "workflows" / "kaip-rule-tests.yml").write_text(
+            "name: kaip-rule-tests\non: [workflow_call]\njobs:\n  test:\n    runs-on: ubuntu-24.04\n    steps:\n      - name: KILL_SWITCH.ON guard\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
+            encoding="utf-8",
+        )
+        (repo / ".github" / "workflows" / "kaip-forge-notary.yml").write_text(
+            "name: kaip-forge-notary\non: [workflow_dispatch]\njobs:\n  call-ok:\n    uses: ./.github/workflows/kaip-rule-tests.yml\n",
+            encoding="utf-8",
+        )
+        (repo / ".github" / "workflows" / "bad-local-traversal.yml").write_text(
+            "name: bad-traversal\non: [workflow_dispatch]\njobs:\n  call-bad:\n    uses: ./.github/workflows/../evil.yml\n",
+            encoding="utf-8",
+        )
+        (repo / ".github" / "workflows" / "bad-local-missing.yml").write_text(
+            "name: bad-missing\non: [workflow_dispatch]\njobs:\n  call-miss:\n    uses: ./.github/workflows/missing.yml\n",
             encoding="utf-8",
         )
         # 4. Inject touches_kernel=true in radar event
@@ -1783,6 +1882,75 @@ def run_self_test() -> int:
         run_layer_3(ctx)
         glb_ok, _, _ = _verify_glb_binary(repo / "lanes" / "zik_body" / "assets" / "bad.glb")
 
+        sha_findings_notary = [
+            f for f in ctx.findings
+            if f["rule"] == "L1-SHA-PIN" and "kaip-forge-notary.yml" in f["path"]
+        ]
+        sha_findings_traversal = [
+            f for f in ctx.findings
+            if f["rule"] == "L1-SHA-PIN" and "bad-local-traversal.yml" in f["path"]
+        ]
+        sha_findings_missing = [
+            f for f in ctx.findings
+            if f["rule"] == "L1-SHA-PIN" and "bad-local-missing.yml" in f["path"]
+        ]
+        sha_findings_external = [
+            f for f in ctx.findings
+            if f["rule"] == "L1-SHA-PIN" and "forge-ci.yml" in f["path"]
+        ]
+        if (
+            sha_findings_notary
+            or not sha_findings_traversal
+            or not sha_findings_missing
+            or not sha_findings_external
+        ):
+            print(
+                "[CIA-SELF-TEST] FAIL: local/external uses check mismatch "
+                f"(notary={len(sha_findings_notary)}, traversal={len(sha_findings_traversal)}, "
+                f"missing={len(sha_findings_missing)}, external={len(sha_findings_external)})"
+            )
+            return 1
+
+        # 6. Temp git repo verifying P1-3-MAIN-MUTATED and P1-3-MAIN-FROZEN
+        git_repo = root / "git_repo"
+        (git_repo / "contracts").mkdir(parents=True)
+        shutil.copy2(REPO_ROOT_DEFAULT / "contracts" / "event_schema.json", git_repo / "contracts" / "event_schema.json")
+        shutil.copy2(REPO_ROOT_DEFAULT / "contracts" / "pinned_actions.json", git_repo / "contracts" / "pinned_actions.json")
+        selftest_email = "selftest" + "@" + "local.invalid"
+        git_env = {
+            **os.environ,
+            "GIT_AUTHOR_NAME": "CIA SelfTest",
+            "GIT_AUTHOR_EMAIL": selftest_email,
+            "GIT_COMMITTER_NAME": "CIA SelfTest",
+            "GIT_COMMITTER_EMAIL": selftest_email,
+        }
+        subprocess.run(["git", "-C", str(git_repo), "init", "-b", "main"], check=True, capture_output=True, env=git_env)
+        (git_repo / "a.txt").write_text("one\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(git_repo), "add", "."], check=True, capture_output=True, env=git_env)
+        subprocess.run(["git", "-C", str(git_repo), "commit", "-m", "c1"], check=True, capture_output=True, env=git_env)
+        (git_repo / "a.txt").write_text("two\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(git_repo), "add", "a.txt"], check=True, capture_output=True, env=git_env)
+        subprocess.run(["git", "-C", str(git_repo), "commit", "-m", "c2"], check=True, capture_output=True, env=git_env)
+        subprocess.run(["git", "-C", str(git_repo), "checkout", "-b", "feat/test"], check=True, capture_output=True, env=git_env)
+
+        ctx_clean_git = AuditContext(repo_root=git_repo, ai_root=ai, retry_count=0)
+        run_layer_1(ctx_clean_git)
+        clean_p13 = {f["rule"] for f in ctx_clean_git.findings if f["rule"].startswith("P1-3-")}
+        if clean_p13:
+            print(f"[CIA-SELF-TEST] FAIL: clean multi-commit main on feature branch flagged {sorted(clean_p13)}")
+            return 1
+
+        ctx_mut = AuditContext(repo_root=git_repo, ai_root=ai, retry_count=0)
+        subprocess.run(["git", "-C", str(git_repo), "checkout", "main"], check=True, capture_output=True, env=git_env)
+        (git_repo / "a.txt").write_text("three\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(git_repo), "add", "a.txt"], check=True, capture_output=True, env=git_env)
+        subprocess.run(["git", "-C", str(git_repo), "commit", "-m", "c3"], check=True, capture_output=True, env=git_env)
+        run_layer_1(ctx_mut)
+        mut_rules = {f["rule"] for f in ctx_mut.findings}
+        if "P1-3-MAIN-MUTATED" not in mut_rules or "P1-3-MAIN-FROZEN" not in mut_rules:
+            print(f"[CIA-SELF-TEST] FAIL: missed P1-3 rules on mutated/main repo, got {sorted(mut_rules)}")
+            return 1
+
         caught_rules = {f["rule"] for f in ctx.findings}
         required_catches = {
             "L1-ZERO-TABS",
@@ -1799,7 +1967,10 @@ def run_self_test() -> int:
         if missing or glb_ok:
             print(f"[CIA-SELF-TEST] FAIL: missed={sorted(missing)}, glb_ok={glb_ok}, caught={sorted(caught_rules)}")
             return 1
-        print(f"[CIA-SELF-TEST] PASS: caught all {len(required_catches)} negative red-team fixtures + bad GLB rejected.")
+        print(
+            f"[CIA-SELF-TEST] PASS: caught all {len(required_catches)} negative red-team fixtures "
+            "+ bad GLB rejected + local reusable workflow verified + P1-3 main mutation/frozen verified."
+        )
         return 0
 
 
@@ -1816,6 +1987,16 @@ def run_audit(repo_root: pathlib.Path, ai_root: pathlib.Path, retry_count: int, 
         run_layer_3(ctx),
         run_layer_4(ctx),
     ]
+    end_main_ref, end_main_sha = _resolve_main_head_sha(repo_root)
+    if ctx.initial_main_sha and end_main_sha != ctx.initial_main_sha:
+        ctx.add_finding(
+            "L1",
+            "P0",
+            "P1-3-MAIN-MUTATED",
+            f"{end_main_ref or ctx.initial_main_ref} HEAD mutated during audit ({ctx.initial_main_sha[:12]} -> {end_main_sha[:12]})",
+            ".git/refs/heads/main",
+        )
+        layers[0]["status"] = "BLOCKED"
     verdict = compute_verdict(layers, ctx.findings, retry_count)
 
     # Per-lane breakdown
