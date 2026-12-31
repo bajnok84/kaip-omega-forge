@@ -1,0 +1,52 @@
+# KAIP_HAVI_PERC_KERET: 50
+name: kaip-sync-mesh-pull
+
+on:
+  push:
+    branches:
+      - sync/mesh
+
+concurrency:
+  group: kaip-sync-mesh-pull
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  kaip-sync-mesh-pull:
+    name: kaip-sync-mesh-pull
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Checkout trusted main scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Checkout sync/mesh snapshot (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: sync/mesh
+          path: _sync_mesh_src
+          fetch-depth: 1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Fail-Closed KILL_SWITCH.ON or (ref=main)
+        id: ks
+        env:
+          KAIP_KILL_SWITCH: ${{ vars.KAIP_KILL_SWITCH }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/kaip/kill_switch_guard.mjs
+
+      - name: Egyiranyu sync/mesh DLP es rolling PR szinkron
+        if: steps.ks.outputs.blocked != 'true'
+        env:
+          KAIP_SYNCMESH_PAT: ${{ secrets.KAIP_SYNCMESH_PAT }}
+        run: node scripts/kaip/sync_mesh_pull.mjs --mesh-dir _sync_mesh_src/sync_mesh

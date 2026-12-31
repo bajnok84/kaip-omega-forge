@@ -1,0 +1,65 @@
+# KAIP_HAVI_PERC_KERET: 170
+name: kaip-forge-pipeline
+
+on:
+  workflow_run:
+    workflows:
+      - kaip-radar-hunter
+    types:
+      - completed
+  workflow_dispatch: {}
+
+concurrency:
+  group: kaip-forge-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  kaip-forge-pipeline:
+    name: kaip-forge-pipeline
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Fail-Closed KILL_SWITCH.ON or (ref=main)
+        id: ks
+        env:
+          KAIP_KILL_SWITCH: ${{ vars.KAIP_KILL_SWITCH }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/kaip/kill_switch_guard.mjs
+
+      - name: KOVACS -> Policy-kapu 1 -> Vak ELLENOR feldolgozas
+        id: forge
+        if: steps.ks.outputs.blocked != 'true'
+        env:
+          KAIP_FREE_LLM_API_KEY: ${{ secrets.KAIP_FREE_LLM_API_KEY }}
+        run: node scripts/kaip/forge_pipeline.mjs
+
+      - name: Forge sor frissitese
+        if: steps.ks.outputs.blocked != 'true' && steps.forge.outputs.has_changes == 'true'
+        run: |
+          git config user.name "StudioHQ / KaiP Bot"
+          BOT_USER="kaip-omega-forge"
+          BOT_HOST="users.noreply.github.com"
+          git config user.email "${BOT_USER}@${BOT_HOST}"
+          git add kaip/forge_queue.json kaip/radar_raw/
+          if git diff --cached --quiet; then
+            echo "NINCS TALÁLAT: nincs valos diff."
+            exit 0
+          fi
+          git commit -m "chore(kaip-forge): update forge_queue.json"
+          git push origin main
