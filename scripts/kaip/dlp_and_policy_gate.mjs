@@ -102,6 +102,12 @@ const POLICY_FORBIDDEN_PATTERNS = Object.freeze([
   { szabaly: "POLICY-WGET-PIPE-SH", re: /\bwget\b[^\n|]{0,200}\|\s*(?:sudo\s+)?(?:sh|bash|zsh)\b/gi },
   { szabaly: "POLICY-PRIVATE-SYNC", re: /\bprivate_sync\b/gi },
   { szabaly: "POLICY-PROPERTIES-SERVICE", re: /\bPropertiesService\b/g },
+  { szabaly: "POLICY-DEPRECATED-GENAI-JS", re: /(?:google-gemini\/generative-ai-js|@google\/generative-ai\b)/gi },
+  { szabaly: "POLICY-DEPRECATED-GEMMA-COOKBOOK", re: /google-gemini\/gemma-cookbook\b/gi },
+  {
+    szabaly: "POLICY-LOCAL-GEMINI-CLI",
+    re: /(?:google-gemini\/gemini-cli|@google\/gemini-cli|\b(?:npm\s+install|npx|brew\s+install)\b[^\n]{0,80}\bgemini-cli\b)/gi,
+  },
 ]);
 
 const URL_RE = /https?:\/\/[^\s"'<>)\]]+/gi;

@@ -61,7 +61,8 @@ export function computePayloadSha256(payload) {
 }
 
 export function scoreRubric(bemenet = {}) {
-  if (bemenet.g0_kizaras === true || bemenet.g0_atment === false) {
+  const adat = bemenet && typeof bemenet === "object" ? bemenet : {};
+  if (adat.g0_kizaras === true || adat.g0_atment === false) {
     return {
       statusz: STATUSZOK.ELUTASITVA,
       ok: "G0_BINARIS_KIZARAS",
@@ -70,7 +71,7 @@ export function scoreRubric(bemenet = {}) {
     };
   }
 
-  const kivaltott = sanitizeAsi06Text(bemenet.kivaltott_elem || "").trim();
+  const kivaltott = sanitizeAsi06Text(adat.kivaltott_elem || "").trim();
   if (!kivaltott) {
     return {
       statusz: STATUSZOK.ELUTASITVA,
@@ -80,7 +81,7 @@ export function scoreRubric(bemenet = {}) {
     };
   }
 
-  const bm = bemenet.bukasi_modok || {};
+  const bm = adat.bukasi_modok || {};
   const hasThreeModes =
     sanitizeAsi06Text(bm.biztonsagi || "").trim().length > 0 &&
     sanitizeAsi06Text(bm.kvota_uzemi || "").trim().length > 0 &&
@@ -94,7 +95,7 @@ export function scoreRubric(bemenet = {}) {
     };
   }
 
-  const resz = bemenet.pontok || {};
+  const resz = adat.pontok || {};
   const clamped = {};
   let osszpont = 0;
   for (const [key, maxVal] of Object.entries(RUBRIC_MAX)) {
